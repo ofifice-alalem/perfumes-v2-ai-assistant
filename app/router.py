@@ -45,6 +45,15 @@ GREETING_REPLY = (
 YES_WORDS = frozenset({"نعم", "اي", "ايوة", "ايوه", "ايه", "صح", "تمام", "موافق", "yes", "ok"})
 NO_WORDS = frozenset({"لا", "غلط", "الغاء", "إلغاء", "no", "cancel"})
 
+TOOL_ALIASES: dict[str, str] = {
+    "get_product_sales": "get_product_sales_report",
+    "product_sales": "get_product_sales_report",
+    "sales_report": "get_sales_report",
+    "get_sales": "get_sales_report",
+    "sales_by_payment": "get_sales_by_payment_method",
+    "payment_breakdown": "get_sales_by_payment_method",
+}
+
 # Lightweight in-memory pending confirmations per browser session.
 _PENDING_CONFIRMATIONS: dict[str, dict] = {}
 
@@ -126,11 +135,12 @@ def _expand_compact_args(arguments: dict, tool: ToolDefinition, user_message: st
 def validate_arguments(arguments, tool: ToolDefinition) -> dict:
     if not isinstance(arguments, dict):
         raise ValueError("Invalid tool arguments.")
-    if not set(arguments).issubset(tool.allowed_params):
-        raise ValueError("Unsupported report parameters.")
 
     cleaned = {}
     for key, value in arguments.items():
+        if key not in tool.allowed_params:
+            logger.warning("Dropping unsupported parameter '%s' for tool '%s'", key, tool.name)
+            continue
         if value is None or value == "":
             continue
         if key in {"m1", "m2", "y"}:
@@ -276,12 +286,53 @@ def chat_with_data(user_message: str, session_id: str = "default") -> tuple[str,
     reports = []
     for tool_call in tool_calls:
         fn = tool_call.get("function", {})
-        tool_name = fn.get("name", "")
+        raw_tool_name = fn.get("name", "")
+        tool_name = TOOL_ALIASES.get(raw_tool_name, raw_tool_name)
+        raw_args = fn.get("arguments", {}) or {}
+
+        # If model picked by_payment_method while filtering a single payment method, switch to get_sales_report.
+        if (
+            tool_name == "get_sales_by_payment_method"
+            and ("payment" in raw_args or "payment_method_name" in raw_args)
+            and "get_sales_report" in allowed_tools
+        ):
+            logger.info("Switched get_sales_by_payment_method -> get_sales_report (single payment filter)")
+            tool_name = "get_sales_report"
+
         if tool_name not in allowed_tools:
             raise ValueError(f"Unexpected tool selected by model: {tool_name}")
 
         tool = allowed_tools[tool_name]
-        arguments = prepare_arguments(fn.get("arguments", {}), tool, user_message)
+        arguments = prepare_arguments(raw_args, tool, user_message)
+
+        # Guard: if the user asked about a specific product without extra summary-only filters,
+        # route to get_product_sales_report so they see the actual product line total (not full invoice total).
+        if (
+            tool.name == "get_sales_report"
+            and arguments.get("product_names")
+            and not any(
+                arguments.get(k)
+                for k in ("salesperson_name", "customer_name", "payment_method_name", "category_name")
+            )
+            and "get_product_sales_report" in allowed_tools
+        ):
+            logger.info("Routed product-only get_sales_report -> get_product_sales_report")
+            tool = allowed_tools["get_product_sales_report"]
+            arguments["product_name"] = arguments.pop("product_names")
+            arguments = {k: v for k, v in arguments.items() if k in tool.allowed_params}
+
+        # Guard: if the user asked for payment methods breakdown ("وسائل الدفع"/"طرق الدفع")
+        # without naming a single method, use get_sales_by_payment_method.
+        norm_msg = normalize_name(user_message)
+        if (
+            tool.name == "get_sales_report"
+            and not arguments.get("payment_method_name")
+            and any(w in norm_msg for w in ("وسائل الدفع", "طرق الدفع", "تفصيل وسائل", "توضيح وسائل"))
+            and "get_sales_by_payment_method" in allowed_tools
+        ):
+            logger.info("Routed payment breakdown phrase -> get_sales_by_payment_method")
+            tool = allowed_tools["get_sales_by_payment_method"]
+            arguments = {k: v for k, v in arguments.items() if k in tool.allowed_params}
 
         # Guard: if the user explicitly asked about a seller/cashier ("البائع"/"الكاشير")
         # and not a product, move misclassified product/product_names into salesperson_name.

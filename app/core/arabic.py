@@ -1,6 +1,6 @@
 import calendar
 import re
-from datetime import date
+from datetime import date, timedelta
 from typing import Callable
 
 from app.core.base import ClarificationNeeded
@@ -125,8 +125,56 @@ def extract_date_range(
     message: str,
     latest_year_fn: Callable[[], int | None] | None = None,
 ) -> dict[str, str]:
-    """Deterministically extract month ranges, single months, or Arabic month names."""
+    """Deterministically extract explicit DD/MM ranges, relative periods, month ranges, single months, or Arabic month names."""
     text = _normalize_month_words(normalize_arabic_numbers(message))
+    norm_text = normalize_name(text).replace("ة", "ه")
+    today = date.today()
+
+    # 0a) Explicit day/month range: "من تاريخ 1/12 الى تاريخ 15/12" or "من 1-12 إلى 15-12"
+    dm_range = re.search(
+        r"(?:من\s+(?:تاريخ\s+)?)(\d{1,2})\s*[/\-]\s*(\d{1,2})(?:\s*[/\-]\s*(20\d{2}))?"
+        r"\s+(?:إلى|الى|الي|حتى|لغاية|لعند|لين|الين|لـ?)\s+(?:تاريخ\s+)?"
+        r"(\d{1,2})\s*[/\-]\s*(\d{1,2})(?:\s*[/\-]\s*(20\d{2}))?",
+        text,
+    )
+    if dm_range:
+        d1, m1, y1 = int(dm_range.group(1)), int(dm_range.group(2)), dm_range.group(3)
+        d2, m2, y2 = int(dm_range.group(4)), int(dm_range.group(5)), dm_range.group(6)
+        year1 = int(y1) if y1 else _resolve_year(text, latest_year_fn)
+        year2 = int(y2) if y2 else year1
+        try:
+            start_d = date(year1, m1, d1)
+            end_d = date(year2, m2, d2)
+            if start_d <= end_d:
+                return {"date_from": start_d.isoformat(), "date_to": end_d.isoformat()}
+        except ValueError:
+            pass
+
+    # 0b) Relative Arabic dates
+    if re.search(r"\bاليوم\b", norm_text):
+        return {"date_from": today.isoformat(), "date_to": today.isoformat()}
+    if re.search(r"\b(?:امس|البارحه|البارح)\b", norm_text):
+        yday = today - timedelta(days=1)
+        return {"date_from": yday.isoformat(), "date_to": yday.isoformat()}
+    if re.search(r"(?:هذا\s+الاسبوع|الاسبوع\s+الحالي|الاسبوع\s+هذا)", norm_text):
+        # Week starts Saturday in Libya (weekday: Mon=0..Sun=6, Sat=5)
+        days_since_sat = (today.weekday() - 5) % 7
+        week_start = today - timedelta(days=days_since_sat)
+        return {"date_from": week_start.isoformat(), "date_to": today.isoformat()}
+    if re.search(r"(?:الاسبوع\s+الماضي|الاسبوع\s+اللي\s+فات)", norm_text):
+        days_since_sat = (today.weekday() - 5) % 7
+        this_week_start = today - timedelta(days=days_since_sat)
+        prev_start = this_week_start - timedelta(days=7)
+        prev_end = this_week_start - timedelta(days=1)
+        return {"date_from": prev_start.isoformat(), "date_to": prev_end.isoformat()}
+    if re.search(r"(?:هذا\s+الشهر|الشهر\s+الحالي|الشهر\s+هذا)", norm_text):
+        return _month_range_dates(today.year, today.month, today.month)
+    if re.search(r"(?:الشهر\s+الماضي|الشهر\s+اللي\s+فات)", norm_text):
+        prev_month = today.month - 1 if today.month > 1 else 12
+        prev_year = today.year if today.month > 1 else today.year - 1
+        return _month_range_dates(prev_year, prev_month, prev_month)
+    if re.search(r"(?:هذه\s+السنه|السنه\s+الحاليه|السنه\s+هذي|هذي\s+السنه)", norm_text):
+        return {"date_from": date(today.year, 1, 1).isoformat(), "date_to": date(today.year, 12, 31).isoformat()}
 
     # 1) Numeric month range: "من شهر 1 إلى 3" / "من شهر خمسه لشهر 12" / "بين شهرين 5 و 12" / "من 5 لـ 12"
     range_match = re.search(
