@@ -15,7 +15,8 @@ def serialize_rows(rows: list[dict]) -> list[dict]:
 def format_amount(value) -> str:
     if value is None:
         value = 0
-    return f"{value:,.2f} دينار"
+    formatted = f"{float(value):,.2f}".rstrip("0").rstrip(".")
+    return f"{formatted} دينار"
 
 
 def get_report_subject(filters: dict) -> str:

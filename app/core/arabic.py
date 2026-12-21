@@ -150,8 +150,22 @@ def extract_date_range(
         except ValueError:
             pass
 
-    # 0b) Relative Arabic dates
-    if re.search(r"\bاليوم\b", norm_text):
+    # 0b) Single explicit day/month date: "لتاريخ 21/12" or "بتاريخ 21/12/2026"
+    dm_single = re.search(
+        r"(?:لتاريخ|بتاريخ|تاريخ|في\s+تاريخ|يوم)\s+(\d{1,2})\s*[/\-]\s*(\d{1,2})(?:\s*[/\-]\s*(20\d{2}))?",
+        text,
+    )
+    if dm_single:
+        d1, m1, y1 = int(dm_single.group(1)), int(dm_single.group(2)), dm_single.group(3)
+        year1 = int(y1) if y1 else _resolve_year(text, latest_year_fn)
+        try:
+            exact_d = date(year1, m1, d1)
+            return {"date_from": exact_d.isoformat(), "date_to": exact_d.isoformat()}
+        except ValueError:
+            pass
+
+    # 0c) Relative Arabic dates
+    if re.search(r"\b(?:اليوم|لليوم)\b", norm_text):
         return {"date_from": today.isoformat(), "date_to": today.isoformat()}
     if re.search(r"\b(?:امس|البارحه|البارح)\b", norm_text):
         yday = today - timedelta(days=1)

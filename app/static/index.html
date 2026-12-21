@@ -759,6 +759,120 @@
       direction: rtl;
     }
 
+    .sellers-sections {
+      display: flex;
+      flex-direction: column;
+      gap: 26px;
+    }
+
+    .seller-section {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .seller-section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 9px 12px;
+      background: var(--cyan-tint);
+      border-inline-start: 2px solid var(--cyan);
+      border-top: 1px solid var(--divider);
+      border-bottom: 1px solid var(--divider);
+    }
+
+    @media (max-width: 640px) {
+      .sellers-sections {
+        gap: 30px;
+      }
+      .seller-section-head {
+        padding: 10px 12px;
+      }
+    }
+
+    .seller-section-title {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    .seller-section-name {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .seller-section-count {
+      font-size: 12px;
+      color: var(--text-subtle);
+    }
+
+    .seller-section-total {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 6px;
+      font-family: 'Chakra Petch', 'Tajawal', sans-serif;
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--cyan);
+      direction: rtl;
+    }
+
+    .kpi-sub {
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 11px;
+      color: var(--text-subtle);
+      direction: ltr;
+      text-align: start;
+    }
+
+    .kpi-box.accent-muted .kpi-value {
+      color: var(--text-subtle);
+      opacity: 0.6;
+    }
+
+    .sellers-grand-strip {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+      padding: 12px 16px;
+      border: 1px solid var(--magenta-border);
+      background: var(--magenta-tint);
+      color: var(--text-primary);
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .sellers-grand-strip .num {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 6px;
+      font-family: 'Chakra Petch', 'Tajawal', sans-serif;
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--magenta-text);
+      direction: rtl;
+      white-space: nowrap;
+    }
+
+    @media (max-width: 640px) {
+      .sellers-grand-strip {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+        padding: 12px 14px;
+        font-size: 12.5px;
+      }
+      .sellers-grand-strip .num {
+        font-size: 24px;
+      }
+    }
+
     /* Loading row */
     .thinking-bar {
       display: inline-flex;
@@ -1469,7 +1583,7 @@
 
     function fmtMoney(val) {
       const num = Number(val || 0);
-      return num.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      return num.toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 2 });
     }
 
     function fmtInt(val) {
@@ -1626,6 +1740,89 @@
             el.style.width = el.dataset.targetWidth;
           });
         });
+        return card;
+      }
+
+      if (tool === "get_sellers_payment_breakdown") {
+        if (!Array.isArray(result) || result.length === 0) return null;
+        title.textContent = "تفصيل مبيعات البائعين حسب وسيلة الدفع";
+        card.appendChild(head);
+
+        let grandTotal = 0;
+        let grandInvoices = 0;
+
+        const sections = document.createElement("div");
+        sections.className = "sellers-sections";
+
+        result.forEach((entry) => {
+          const sTotal = Number(entry.total || 0);
+          grandTotal += sTotal;
+          grandInvoices += Number(entry.invoices_count || 0);
+
+          const sec = document.createElement("div");
+          sec.className = "seller-section";
+
+          const sHead = document.createElement("div");
+          sHead.className = "seller-section-head";
+
+          const sTitle = document.createElement("div");
+          sTitle.className = "seller-section-title";
+          const nameEl = document.createElement("span");
+          nameEl.className = "seller-section-name";
+          nameEl.textContent = entry.seller;
+          const cntEl = document.createElement("span");
+          cntEl.className = "seller-section-count";
+          cntEl.textContent = `${fmtInt(entry.invoices_count)} فاتورة`;
+          sTitle.append(nameEl, cntEl);
+
+          const totalEl = document.createElement("span");
+          totalEl.className = "seller-section-total";
+          totalEl.innerHTML = `<span class="kpi-num"></span><span class="kpi-unit">دينار</span>`;
+          totalEl.querySelector(".kpi-num").textContent = fmtMoney(sTotal);
+
+          sHead.append(sTitle, totalEl);
+          sec.appendChild(sHead);
+
+          // Reuse the exact same open hairline KPI strip as "ملخص المبيعات"!
+          const grid = document.createElement("div");
+          grid.className = "kpi-grid";
+          (entry.methods || []).forEach((m) => {
+            const amt = Number(m.amount || 0);
+            const isDebt = m.payment_method.includes("ديون") || m.payment_method.includes("آجل");
+            const isCash = m.payment_method.includes("نقد");
+            const isCard = m.payment_method.includes("بطاق");
+            const accent =
+              amt === 0
+                ? "accent-muted"
+                : isDebt
+                  ? "accent-warning"
+                  : isCash
+                    ? "accent-magenta"
+                    : isCard
+                      ? "accent-cyan"
+                      : "";
+
+            const box = createKpiBox(m.payment_method, fmtMoney(amt), "دينار", accent);
+            if (amt > 0 && sTotal > 0) {
+              const sub = document.createElement("span");
+              sub.className = "kpi-sub";
+              sub.textContent = `${((amt / sTotal) * 100).toFixed(1)}%`;
+              box.appendChild(sub);
+            }
+            grid.appendChild(box);
+          });
+
+          sec.appendChild(grid);
+          sections.appendChild(sec);
+        });
+
+        card.appendChild(sections);
+
+        const strip = document.createElement("div");
+        strip.className = "sellers-grand-strip";
+        strip.innerHTML = `<span>الإجمالي الكلي لكل البائعين (${fmtInt(grandInvoices)} فاتورة)</span><span class="num"><span class="kpi-num"></span><span class="kpi-unit">دينار</span></span>`;
+        strip.querySelector(".kpi-num").textContent = fmtMoney(grandTotal);
+        card.appendChild(strip);
         return card;
       }
 

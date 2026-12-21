@@ -52,7 +52,23 @@ TOOL_ALIASES: dict[str, str] = {
     "get_sales": "get_sales_report",
     "sales_by_payment": "get_sales_by_payment_method",
     "payment_breakdown": "get_sales_by_payment_method",
+    "sellers_payment_breakdown": "get_sellers_payment_breakdown",
+    "get_sellers_sales": "get_sellers_payment_breakdown",
 }
+
+MULTI_SELLER_PHRASES = (
+    "للبائعين",
+    "البائعين",
+    "كل البائعين",
+    "جميع البائعين",
+    "لكل بائع",
+    "تفصيلات البائعين",
+    "للكاشيرات",
+    "الكاشيرات",
+    "لكل كاشير",
+    "بين البائعين",
+    "مبيعات البائعين",
+)
 
 # Lightweight in-memory pending confirmations per browser session.
 _PENDING_CONFIRMATIONS: dict[str, dict] = {}
@@ -289,6 +305,18 @@ def chat_with_data(user_message: str, session_id: str = "default") -> tuple[str,
         raw_tool_name = fn.get("name", "")
         tool_name = TOOL_ALIASES.get(raw_tool_name, raw_tool_name)
         raw_args = fn.get("arguments", {}) or {}
+
+        norm_msg = normalize_name(user_message)
+
+        # Guard BEFORE strict tool_name check: plural sellers breakdown
+        # ("للبائعين" / "لكل بائع" / "الكاشيرات") always routes to get_sellers_payment_breakdown
+        # even when the fine-tuned 1.7B model invents an unseen name like get_sales_by_seller.
+        if (
+            "get_sellers_payment_breakdown" in allowed_tools
+            and any(normalize_name(p) in norm_msg for p in MULTI_SELLER_PHRASES)
+        ):
+            logger.info("Routed plural-seller query (%s) -> get_sellers_payment_breakdown", tool_name)
+            tool_name = "get_sellers_payment_breakdown"
 
         # If model picked by_payment_method while filtering a single payment method, switch to get_sales_report.
         if (
