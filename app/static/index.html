@@ -1,733 +1,864 @@
-
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-theme="light">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sales AI | Intelligent Assistant</title>
-
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-
-    <style>
-        :root {
-            --bg: #080b14;
-            --panel: #101625;
-            --panel-light: #151e30;
-            --border: rgba(130, 155, 190, .13);
-            --cyan: #00e5ff;
-            --purple: #a78bfa;
-            --green: #00e6a0;
-            --text: #eef3ff;
-            --muted: #8290aa;
-        }
-
-        * {
-            box-sizing: border-box;
-        }
-
-        body {
-            margin: 0;
-            min-height: 100vh;
-            background:
-                radial-gradient(ellipse at 15% 10%, rgba(0,229,255,.09), transparent 35%),
-                radial-gradient(ellipse at 85% 85%, rgba(167,139,250,.09), transparent 35%),
-                var(--bg);
-            color: var(--text);
-            font-family: 'Tajawal', sans-serif;
-        }
-
-        button, textarea {
-            font-family: inherit;
-        }
-
-        .app {
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            max-width: 1500px;
-            margin: auto;
-            padding: 24px;
-        }
-
-        .topbar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 17px 22px;
-            border: 1px solid var(--border);
-            border-radius: 18px;
-            background: rgba(16,22,37,.86);
-            backdrop-filter: blur(18px);
-        }
-
-        .brand {
-            display: flex;
-            align-items: center;
-            gap: 13px;
-        }
-
-        .brand-icon {
-            width: 48px;
-            height: 48px;
-            display: grid;
-            place-items: center;
-            border-radius: 14px;
-            color: var(--cyan);
-            font-size: 25px;
-            background: rgba(0,229,255,.1);
-            border: 1px solid rgba(0,229,255,.25);
-            box-shadow: 0 0 22px rgba(0,229,255,.12);
-        }
-
-        .brand h1 {
-            margin: 0;
-            font-size: 21px;
-            font-weight: 900;
-        }
-
-        .brand p {
-            margin: 3px 0 0;
-            color: var(--muted);
-            font-size: 12px;
-        }
-
-        .status {
-            display: flex;
-            align-items: center;
-            gap: 9px;
-            color: var(--green);
-            font-size: 13px;
-            font-weight: 700;
-            background: rgba(0,230,160,.08);
-            border: 1px solid rgba(0,230,160,.18);
-            padding: 9px 14px;
-            border-radius: 30px;
-        }
-
-        .status-dot {
-            width: 8px;
-            height: 8px;
-            background: var(--green);
-            border-radius: 50%;
-            box-shadow: 0 0 12px var(--green);
-        }
-
-        .main {
-            display: grid;
-            grid-template-columns: 290px 1fr;
-            gap: 20px;
-            flex: 1;
-            margin-top: 22px;
-        }
-
-        .sidebar, .chat-panel {
-            background: rgba(16,22,37,.9);
-            border: 1px solid var(--border);
-            border-radius: 20px;
-            overflow: hidden;
-        }
-
-        .sidebar {
-            padding: 22px;
-        }
-
-        .section-title {
-            color: var(--muted);
-            font-size: 12px;
-            font-weight: 800;
-            letter-spacing: .5px;
-            margin-bottom: 17px;
-        }
-
-        .system-card {
-            padding: 17px;
-            background: linear-gradient(135deg, rgba(0,229,255,.09), rgba(167,139,250,.08));
-            border: 1px solid rgba(0,229,255,.16);
-            border-radius: 15px;
-            margin-bottom: 24px;
-        }
-
-        .system-card i {
-            font-size: 25px;
-            color: var(--cyan);
-        }
-
-        .system-card h3 {
-            font-size: 16px;
-            margin: 10px 0 5px;
-        }
-
-        .system-card p {
-            color: var(--muted);
-            font-size: 12px;
-            margin: 0;
-            line-height: 1.8;
-        }
-
-        .feature {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 12px 10px;
-            color: #c4cde0;
-            font-size: 14px;
-            border-bottom: 1px solid var(--border);
-        }
-
-        .feature i {
-            color: var(--purple);
-            font-size: 17px;
-        }
-
-        .quick-title {
-            margin-top: 27px;
-        }
-
-        .quick-btn {
-            display: block;
-            width: 100%;
-            text-align: right;
-            padding: 12px;
-            margin-bottom: 9px;
-            color: #c8d3e9;
-            background: var(--panel-light);
-            border: 1px solid var(--border);
-            border-radius: 11px;
-            cursor: pointer;
-            transition: .2s;
-            font-size: 13px;
-        }
-
-        .quick-btn:hover {
-            border-color: var(--cyan);
-            color: var(--cyan);
-            transform: translateX(-3px);
-        }
-
-        .chat-panel {
-            display: flex;
-            flex-direction: column;
-            min-height: 680px;
-        }
-
-        .chat-header {
-            padding: 20px 25px;
-            border-bottom: 1px solid var(--border);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .chat-header h2 {
-            margin: 0;
-            font-size: 19px;
-            font-weight: 800;
-        }
-
-        .chat-header p {
-            margin: 4px 0 0;
-            font-size: 12px;
-            color: var(--muted);
-        }
-
-        .clear-btn {
-            background: transparent;
-            color: var(--muted);
-            border: 1px solid var(--border);
-            border-radius: 9px;
-            padding: 9px 13px;
-            cursor: pointer;
-        }
-
-        .clear-btn:hover {
-            color: #ff6b8a;
-            border-color: #ff6b8a;
-        }
-
-        .messages {
-            flex: 1;
-            padding: 28px;
-            overflow-y: auto;
-            max-height: 600px;
-            min-height: 400px;
-            scroll-behavior: smooth;
-        }
-
-        .welcome {
-            text-align: center;
-            max-width: 480px;
-            margin: 55px auto;
-        }
-
-        .welcome-icon {
-            width: 85px;
-            height: 85px;
-            display: grid;
-            place-items: center;
-            margin: auto;
-            font-size: 39px;
-            color: var(--cyan);
-            border-radius: 25px;
-            background: rgba(0,229,255,.08);
-            border: 1px solid rgba(0,229,255,.22);
-            box-shadow: 0 0 45px rgba(0,229,255,.12);
-        }
-
-        .welcome h2 {
-            font-size: 25px;
-            font-weight: 900;
-            margin: 20px 0 9px;
-        }
-
-        .welcome p {
-            color: var(--muted);
-            font-size: 14px;
-            line-height: 1.9;
-        }
-
-        .message {
-            display: flex;
-            gap: 12px;
-            margin-bottom: 23px;
-            animation: appear .3s ease;
-        }
-
-        @keyframes appear {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        .message.user {
-            flex-direction: row-reverse;
-        }
-
-        .avatar {
-            width: 39px;
-            height: 39px;
-            flex-shrink: 0;
-            display: grid;
-            place-items: center;
-            border-radius: 12px;
-            background: rgba(167,139,250,.13);
-            color: var(--purple);
-            border: 1px solid rgba(167,139,250,.2);
-        }
-
-        .user .avatar {
-            background: rgba(0,229,255,.1);
-            color: var(--cyan);
-            border-color: rgba(0,229,255,.2);
-        }
-
-        .bubble {
-            max-width: 80%;
-            padding: 14px 18px;
-            border-radius: 15px;
-            background: var(--panel-light);
-            border: 1px solid var(--border);
-            font-size: 15px;
-            line-height: 1.9;
-            white-space: pre-wrap;
-            overflow-wrap: anywhere;
-        }
-
-        .user .bubble {
-            background: rgba(0,229,255,.07);
-            border-color: rgba(0,229,255,.2);
-        }
-
-        .typing {
-            display: flex;
-            gap: 5px;
-            padding: 8px;
-        }
-
-        .typing span {
-            width: 7px;
-            height: 7px;
-            border-radius: 50%;
-            background: var(--cyan);
-            animation: pulse 1s infinite alternate;
-        }
-
-        .typing span:nth-child(2) { animation-delay: .2s; }
-        .typing span:nth-child(3) { animation-delay: .4s; }
-
-        @keyframes pulse {
-            to { opacity: .25; transform: translateY(-5px); }
-        }
-
-        .input-area {
-            padding: 20px 25px;
-            border-top: 1px solid var(--border);
-            background: rgba(8,11,20,.45);
-        }
-
-        .input-box {
-            display: flex;
-            align-items: flex-end;
-            gap: 12px;
-            background: var(--panel-light);
-            border: 1px solid rgba(0,229,255,.2);
-            border-radius: 15px;
-            padding: 12px;
-            transition: .2s;
-        }
-
-        .input-box:focus-within {
-            border-color: var(--cyan);
-            box-shadow: 0 0 20px rgba(0,229,255,.08);
-        }
-
-        textarea {
-            flex: 1;
-            resize: none;
-            border: none;
-            outline: none;
-            background: transparent;
-            color: var(--text);
-            font-size: 15px;
-            line-height: 1.7;
-            min-height: 30px;
-            max-height: 120px;
-        }
-
-        textarea::placeholder {
-            color: #69768f;
-        }
-
-        .send-btn {
-            width: 43px;
-            height: 43px;
-            flex-shrink: 0;
-            border: none;
-            border-radius: 12px;
-            background: linear-gradient(135deg, #00c9e8, #6b7cff);
-            color: #06101a;
-            font-size: 19px;
-            cursor: pointer;
-            transition: .2s;
-        }
-
-        .send-btn:hover {
-            transform: scale(1.06);
-            box-shadow: 0 0 22px rgba(0,229,255,.3);
-        }
-
-        .send-btn:disabled {
-            opacity: .4;
-            cursor: not-allowed;
-        }
-
-        .hint {
-            color: #66738c;
-            font-size: 11px;
-            text-align: center;
-            margin-top: 11px;
-        }
-
-        @media(max-width: 850px) {
-            .main {
-                grid-template-columns: 1fr;
-            }
-
-            .sidebar {
-                display: none;
-            }
-
-            .app {
-                padding: 12px;
-            }
-
-            .chat-panel {
-                min-height: calc(100vh - 110px);
-            }
-
-            .messages {
-                min-height: 350px;
-                padding: 18px;
-            }
-
-            .bubble {
-                max-width: 90%;
-            }
-
-            .brand h1 {
-                font-size: 17px;
-            }
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PERFUMES // AI — مساعد المبيعات الذكي</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600&family=Tajawal:wght@400;500;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    /* ============================================================
+       MIRAGE / Retro Cyberpunk Flat Editorial Identity
+       Extracted from Cloud-Subscription /design-preview/remote-command
+       ============================================================ */
+    :root {
+      color-scheme: light;
+      --bg-void: #f5f7fb;
+      --bg-charcoal: #ecf1f7;
+      --bg-panel: #eaeff6;
+      --bg-elevated: rgba(245, 247, 251, 0.88);
+
+      --magenta: #e1116e;
+      --magenta-hover: #c50d5e;
+      --magenta-border: rgba(209, 14, 99, 0.48);
+      --magenta-text: #bd0e5b;
+      --magenta-tint: rgba(225, 17, 110, 0.08);
+      --magenta-glow: 0 6px 20px rgba(225, 17, 110, 0.24);
+
+      --cyan: #0270ab;
+      --cyan-tint: rgba(2, 112, 171, 0.08);
+      --cyan-border: rgba(2, 112, 171, 0.36);
+
+      --text-primary: #0c1220;
+      --text-secondary: #1e293b;
+      --text-muted: #475569;
+      --text-subtle: #64748b;
+      --text-on-accent: #ffffff;
+
+      --divider: rgba(15, 23, 42, 0.14);
+      --divider-strong: rgba(15, 23, 42, 0.28);
+
+      --canvas-glow:
+        radial-gradient(ellipse 62% 42% at 8% 8%, rgba(2, 132, 199, 0.16) 0%, transparent 72%),
+        radial-gradient(ellipse 46% 34% at 92% 18%, rgba(225, 17, 110, 0.11) 0%, transparent 72%),
+        radial-gradient(ellipse 52% 36% at 14% 48%, rgba(2, 132, 199, 0.11) 0%, transparent 72%),
+        radial-gradient(ellipse 48% 34% at 88% 64%, rgba(225, 17, 110, 0.09) 0%, transparent 72%),
+        radial-gradient(ellipse 58% 38% at 18% 88%, rgba(2, 132, 199, 0.11) 0%, transparent 72%),
+        linear-gradient(180deg, #ecf1f7 0%, #f5f7fb 42%, #f5f7fb 100%);
+
+      --numeral-grad: linear-gradient(
+        180deg,
+        rgba(12, 18, 32, 0.22) 0%,
+        rgba(2, 112, 171, 0.20) 56%,
+        rgba(225, 17, 110, 0.12) 100%
+      );
+
+      --row-alt: linear-gradient(
+        270deg,
+        transparent 0%,
+        rgba(2, 132, 199, 0.03) 35%,
+        rgba(15, 23, 42, 0.015) 72%,
+        rgba(225, 17, 110, 0.025) 100%
+      );
+
+      --danger: #dc2626;
+      --danger-tint: rgba(220, 38, 38, 0.08);
+      --danger-border: rgba(220, 38, 38, 0.35);
+    }
+
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --bg-void: #0a0d12;
+      --bg-charcoal: #10151d;
+      --bg-panel: #0e141c;
+      --bg-elevated: rgba(16, 21, 29, 0.90);
+
+      --magenta: #ff167b;
+      --magenta-hover: #ff2e88;
+      --magenta-border: #9a2c58;
+      --magenta-text: #ea6598;
+      --magenta-tint: rgba(255, 22, 123, 0.12);
+      --magenta-glow: 0 0 24px rgba(255, 22, 123, 0.34);
+
+      --cyan: #2ab4f5;
+      --cyan-tint: rgba(42, 180, 245, 0.12);
+      --cyan-border: rgba(42, 180, 245, 0.45);
+
+      --text-primary: #f7f9fc;
+      --text-secondary: #e2e9f2;
+      --text-muted: #b0bcc9;
+      --text-subtle: #8896a6;
+      --text-on-accent: #16040c;
+
+      --divider: rgba(255, 255, 255, 0.17);
+      --divider-strong: rgba(255, 255, 255, 0.28);
+
+      --canvas-glow:
+        radial-gradient(ellipse 60% 42% at 8% 8%, rgba(24, 68, 98, 0.56) 0%, transparent 72%),
+        radial-gradient(ellipse 46% 34% at 92% 18%, rgba(125, 34, 70, 0.24) 0%, transparent 72%),
+        radial-gradient(ellipse 52% 36% at 14% 48%, rgba(24, 64, 92, 0.36) 0%, transparent 72%),
+        radial-gradient(ellipse 48% 34% at 88% 64%, rgba(125, 34, 70, 0.22) 0%, transparent 72%),
+        radial-gradient(ellipse 58% 38% at 18% 88%, rgba(24, 64, 92, 0.34) 0%, transparent 72%),
+        linear-gradient(180deg, #10151d 0%, #0a0d12 40%, #0a0d12 100%);
+
+      --numeral-grad: linear-gradient(
+        180deg,
+        rgba(247, 249, 252, 0.34) 0%,
+        rgba(42, 180, 245, 0.22) 56%,
+        rgba(255, 22, 123, 0.12) 100%
+      );
+
+      --row-alt: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(42, 180, 245, 0.06) 35%,
+        rgba(255, 255, 255, 0.04) 72%,
+        rgba(255, 22, 123, 0.045) 100%
+      );
+
+      --danger: #f87171;
+      --danger-tint: rgba(248, 113, 113, 0.12);
+      --danger-border: rgba(248, 113, 113, 0.4);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      border-radius: 0;
+    }
+
+    html, body {
+      height: 100%;
+    }
+
+    body {
+      font-family: 'Tajawal', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-void);
+      background-image: var(--canvas-glow);
+      background-attachment: fixed;
+      background-repeat: no-repeat;
+      color: var(--text-primary);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      font-feature-settings: 'tnum' on, 'lnum' on;
+      transition: background-color 220ms ease, color 220ms ease;
+    }
+
+    /* Sleek sharp scrollbar */
+    *::-webkit-scrollbar { width: 7px; height: 7px; }
+    *::-webkit-scrollbar-button { display: none; }
+    *::-webkit-scrollbar-track { background: transparent; }
+    *::-webkit-scrollbar-thumb {
+      background-color: color-mix(in srgb, var(--magenta) 58%, transparent);
+    }
+    *::-webkit-scrollbar-thumb:hover {
+      background-color: var(--magenta);
+    }
+
+    .font-code {
+      font-family: 'Chakra Petch', 'Tajawal', sans-serif;
+      letter-spacing: 0.06em;
+    }
+
+    /* ================= Header ================= */
+    .topbar {
+      flex-shrink: 0;
+      height: 68px;
+      border-bottom: 1px solid var(--divider);
+      background: var(--bg-elevated);
+      backdrop-filter: blur(10px);
+      z-index: 20;
+    }
+
+    .topbar-inner {
+      max-width: 1120px;
+      height: 100%;
+      margin: 0 auto;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .brand {
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.24em;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .divider-v {
+      width: 1px;
+      height: 14px;
+      background: var(--divider-strong);
+      flex-shrink: 0;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-subtle);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 30px;
+      padding: 0 11px;
+      border: 1px solid var(--cyan-border);
+      background: var(--cyan-tint);
+      color: var(--cyan);
+      font-family: 'Chakra Petch', 'Tajawal', sans-serif;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      white-space: nowrap;
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      background: var(--cyan);
+      flex-shrink: 0;
+    }
+
+    .status-dot.offline {
+      background: var(--magenta);
+    }
+
+    .outline-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 30px;
+      padding: 0 12px;
+      background: transparent;
+      border: 1px solid var(--divider);
+      color: var(--text-muted);
+      font-family: 'Tajawal', sans-serif;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: border-color 160ms ease, color 160ms ease, background-color 160ms ease;
+    }
+
+    .outline-btn:hover {
+      border-color: var(--magenta-border);
+      color: var(--text-primary);
+      background: var(--magenta-tint);
+    }
+
+    /* ================= Main Chat Area ================= */
+    .chat-shell {
+      flex: 1;
+      overflow-y: auto;
+      padding: 28px 24px 20px;
+      position: relative;
+    }
+
+    .chat-container {
+      max-width: 900px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      min-height: 100%;
+    }
+
+    /* Empty Hero State */
+    .hero {
+      position: relative;
+      margin: auto 0;
+      padding: 36px 0;
+      overflow: hidden;
+    }
+
+    .hero-watermark {
+      position: absolute;
+      inset-inline-end: 0;
+      top: 50%;
+      transform: translateY(-54%);
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: clamp(6rem, 18vw, 13rem);
+      font-weight: 500;
+      line-height: 0.85;
+      letter-spacing: 0.12em;
+      background: var(--numeral-grad);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      user-select: none;
+      pointer-events: none;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      max-width: 600px;
+    }
+
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 10px;
+      border: 1px solid var(--magenta-border);
+      background: var(--magenta-tint);
+      color: var(--magenta-text);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      margin-bottom: 16px;
+    }
+
+    .hero-tag-dot {
+      width: 6px;
+      height: 6px;
+      background: var(--magenta);
+    }
+
+    .hero h1 {
+      font-size: clamp(1.75rem, 3.6vw, 2.5rem);
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--text-primary);
+      margin-bottom: 10px;
+    }
+
+    .hero p {
+      font-size: 15px;
+      color: var(--text-muted);
+      line-height: 1.7;
+      margin-bottom: 24px;
+    }
+
+    .suggestions {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+    }
+
+    .suggestion-btn {
+      text-align: start;
+      padding: 12px 14px;
+      background: transparent;
+      border: 1px solid var(--divider);
+      color: var(--text-secondary);
+      font-family: 'Tajawal', sans-serif;
+      font-size: 13px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: border-color 160ms ease, background-color 160ms ease, color 160ms ease;
+    }
+
+    .suggestion-btn:hover {
+      border-color: var(--cyan);
+      background: var(--cyan-tint);
+      color: var(--text-primary);
+    }
+
+    .suggestion-code {
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 10px;
+      color: var(--cyan);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    /* Messages */
+    .message {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      animation: fadeSlide 180ms ease-out;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .message-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--text-subtle);
+      letter-spacing: 0.04em;
+    }
+
+    .message-role {
+      font-family: 'Chakra Petch', 'Tajawal', sans-serif;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .message.user .message-role { color: var(--magenta-text); }
+    .message.assistant .message-role { color: var(--cyan); }
+    .message.error .message-role { color: var(--danger); }
+
+    .message-dot {
+      width: 6px;
+      height: 6px;
+      flex-shrink: 0;
+    }
+
+    .message.user .message-dot { background: var(--magenta); }
+    .message.assistant .message-dot { background: var(--cyan); }
+    .message.error .message-dot { background: var(--danger); }
+
+    .message-body {
+      padding: 14px 18px;
+      border: 1px solid var(--divider);
+      line-height: 1.85;
+      font-size: 14.5px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .message.user .message-body {
+      background: var(--magenta-tint);
+      border-inline-start: 2px solid var(--magenta);
+      color: var(--text-primary);
+    }
+
+    .message.assistant .message-body {
+      background: var(--bg-panel);
+      background-image: var(--row-alt);
+      border-inline-start: 2px solid var(--cyan);
+      color: var(--text-secondary);
+    }
+
+    .message.error .message-body {
+      background: var(--danger-tint);
+      border-color: var(--danger-border);
+      border-inline-start: 2px solid var(--danger);
+      color: var(--danger);
+    }
+
+    .elapsed-tag {
+      margin-inline-start: auto;
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 10px;
+      color: var(--text-subtle);
+      direction: ltr;
+    }
+
+    /* Loading row */
+    .thinking-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--cyan);
+      font-size: 13px;
+    }
+
+    .pulse-square {
+      width: 8px;
+      height: 8px;
+      background: var(--cyan);
+      animation: pulseSquare 1s infinite ease-in-out;
+    }
+
+    @keyframes pulseSquare {
+      0%, 100% { opacity: 0.25; }
+      50% { opacity: 1; }
+    }
+
+    /* ================= Composer ================= */
+    .composer-wrap {
+      flex-shrink: 0;
+      border-top: 1px solid var(--divider);
+      background: var(--bg-elevated);
+      backdrop-filter: blur(10px);
+      padding: 16px 24px 20px;
+    }
+
+    .composer-inner {
+      max-width: 900px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .composer {
+      display: flex;
+      align-items: stretch;
+      border: 1px solid var(--divider-strong);
+      background: var(--bg-void);
+      transition: border-color 160ms ease;
+    }
+
+    .composer:focus-within {
+      border-color: var(--magenta);
+    }
+
+    .composer textarea {
+      flex: 1;
+      resize: none;
+      border: none;
+      outline: none;
+      background: transparent;
+      color: var(--text-primary);
+      font-family: 'Tajawal', sans-serif;
+      font-size: 15px;
+      line-height: 1.6;
+      padding: 12px 16px;
+      min-height: 48px;
+      max-height: 140px;
+    }
+
+    .composer textarea::placeholder {
+      color: var(--text-subtle);
+    }
+
+    .send-btn {
+      flex-shrink: 0;
+      min-width: 112px;
+      border: none;
+      border-inline-start: 1px solid var(--divider);
+      background: var(--magenta);
+      color: var(--text-on-accent);
+      font-family: 'Tajawal', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      padding: 0 22px;
+      transition: background-color 160ms ease, box-shadow 160ms ease;
+    }
+
+    .send-btn:hover:not(:disabled) {
+      background: var(--magenta-hover);
+      box-shadow: var(--magenta-glow);
+    }
+
+    .send-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .composer-hint {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-subtle);
+    }
+
+    @media (max-width: 640px) {
+      .brand-sub, .divider-v { display: none; }
+      .topbar-inner { padding: 0 14px; }
+      .chat-shell { padding: 18px 14px; }
+      .composer-wrap { padding: 12px 14px 16px; }
+      .send-btn { min-width: 84px; padding: 0 14px; }
+      .suggestions { grid-template-columns: 1fr; }
+    }
+  </style>
 </head>
-
 <body>
-<div class="app">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <span class="brand" dir="ltr">PERFUMES // AI</span>
+        <span class="divider-v" aria-hidden="true"></span>
+        <span class="brand-sub">مساعد المبيعات المحلي · Perfumes_v2</span>
+      </div>
 
-    <header class="topbar">
-        <div class="brand">
-            <div class="brand-icon">
-                <i class="bi bi-cpu-fill"></i>
-            </div>
-            <div>
-                <h1>SALES <span style="color:var(--cyan)">AI</span></h1>
-                <p>Intelligent Sales Assistant</p>
-            </div>
+      <div class="header-actions">
+        <span class="status-pill" id="modelPill" dir="ltr">
+          <span class="status-dot" id="statusDot"></span>
+          <span id="modelLabel">CONNECTING...</span>
+        </span>
+        <button class="outline-btn" id="clearBtn" type="button">مسح</button>
+        <button class="outline-btn" id="themeBtn" type="button" aria-label="تبديل المظهر">
+          الوضع الداكن
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="chat-shell" id="chatShell">
+    <div class="chat-container" id="chatContainer">
+      <section class="hero" id="hero">
+        <div class="hero-watermark" aria-hidden="true" dir="ltr">V2</div>
+        <div class="hero-content">
+          <div class="hero-tag">
+            <span class="hero-tag-dot"></span>
+            <span>نظام استعلام المبيعات المحلي</span>
+          </div>
+          <h1>اسأل عن مبيعات منظومة العطور</h1>
+          <p>
+            استعلامات فورية ودقيقة مباشرة من قاعدة البيانات عبر نموذج محلي معزول، بدون اختلاق أرقام وبصياغة تقارير واضحة.
+          </p>
+          <div class="suggestions">
+            <button class="suggestion-btn" type="button" data-q="مبيعات شهر 8">
+              <span class="suggestion-code" dir="ltr">SALES // SUMMARY</span>
+              <span>مبيعات شهر 8</span>
+            </button>
+            <button class="suggestion-btn" type="button" data-q="تفصيل المبيعات حسب وسيلة الدفع لشهر 8">
+              <span class="suggestion-code" dir="ltr">SALES // PAYMENTS</span>
+              <span>تفصيل المبيعات حسب وسيلة الدفع لشهر 8</span>
+            </button>
+            <button class="suggestion-btn" type="button" data-q="مبيعات المنتج اريابورا">
+              <span class="suggestion-code" dir="ltr">SALES // PRODUCT</span>
+              <span>مبيعات المنتج اريابورا</span>
+            </button>
+            <button class="suggestion-btn" type="button" data-q="مبيعات المنتج اريابورا بين شهري 8 و 10">
+              <span class="suggestion-code" dir="ltr">SALES // RANGE</span>
+              <span>مبيعات المنتج اريابورا بين شهري 8 و 10</span>
+            </button>
+          </div>
         </div>
+      </section>
+    </div>
+  </main>
 
-        <div class="status">
-            <span class="status-dot"></span>
-            النظام متصل
-        </div>
-    </header>
+  <footer class="composer-wrap">
+    <div class="composer-inner">
+      <form class="composer" id="chatForm">
+        <textarea
+          id="promptInput"
+          rows="1"
+          placeholder="اكتب سؤالك عن المبيعات، العملاء، الديون، أو منتج محدد..."
+          autocomplete="off"
+        ></textarea>
+        <button class="send-btn" id="sendBtn" type="submit">إرسال</button>
+      </form>
+      <div class="composer-hint">
+        <span>Enter للإرسال · Shift + Enter لسطر جديد</span>
+        <span class="font-code" dir="ltr">LOCAL // ISOLATED OLLAMA</span>
+      </div>
+    </div>
+  </footer>
 
-    <main class="main">
-
-        <aside class="sidebar">
-            <div class="section-title">SYSTEM OVERVIEW</div>
-
-            <div class="system-card">
-                <i class="bi bi-stars"></i>
-                <h3>مساعد المبيعات الذكي</h3>
-                <p>حلّل بيانات مبيعاتك واسأل عن الفواتير والإيرادات والمدفوعات باللغة العربية.</p>
-            </div>
-
-            <div class="section-title">TECHNOLOGY</div>
-
-            <div class="feature">
-                <i class="bi bi-robot"></i>
-                Qwen3 Local AI
-            </div>
-            <div class="feature">
-                <i class="bi bi-database"></i>
-                MariaDB Database
-            </div>
-            <div class="feature">
-                <i class="bi bi-lightning-charge"></i>
-                FastAPI Engine
-            </div>
-            <div class="feature">
-                <i class="bi bi-shield-check"></i>
-                Read Only Access
-            </div>
-
-            <div class="section-title quick-title">QUICK QUESTIONS</div>
-
-            <button class="quick-btn" onclick="ask('كم إجمالي المبيعات؟')">
-                <i class="bi bi-graph-up"></i>
-                إجمالي المبيعات
-            </button>
-
-            <button class="quick-btn" onclick="ask('كم عدد الفواتير؟')">
-                <i class="bi bi-receipt"></i>
-                عدد الفواتير
-            </button>
-
-            <button class="quick-btn" onclick="ask('كم إجمالي المبالغ المتبقية؟')">
-                <i class="bi bi-wallet2"></i>
-                المبالغ المتبقية
-            </button>
-
-            <button class="quick-btn" onclick="ask('كم مبيعات شهر 8 من سنة 2026؟')">
-                <i class="bi bi-calendar3"></i>
-                مبيعات شهر أغسطس 2026
-            </button>
-        </aside>
-
-        <section class="chat-panel">
-
-            <div class="chat-header">
-                <div>
-                    <h2>المحادثة الذكية</h2>
-                    <p>اسأل المساعد عن تقارير المبيعات</p>
-                </div>
-
-                <button class="clear-btn" onclick="clearChat()">
-                    <i class="bi bi-trash3"></i>
-                    مسح
-                </button>
-            </div>
-
-            <div class="messages" id="messages">
-                <div class="welcome" id="welcome">
-                    <div class="welcome-icon">
-                        <i class="bi bi-stars"></i>
-                    </div>
-                    <h2>مرحباً بك في Sales AI</h2>
-                    <p>
-                        مساعدك الذكي لتحليل المبيعات.
-                        اكتب سؤالك باللغة العربية وسأبحث لك في قاعدة البيانات.
-                    </p>
-                </div>
-            </div>
-
-            <div class="input-area">
-                <div class="input-box">
-                    <textarea
-                        id="messageInput"
-                        rows="1"
-                        placeholder="اكتب سؤالك هنا..."
-                        onkeydown="handleKey(event)"
-                    ></textarea>
-
-                    <button class="send-btn" id="sendBtn" onclick="sendMessage()">
-                        <i class="bi bi-send-fill"></i>
-                    </button>
-                </div>
-
-                <div class="hint">
-                    SALES AI · POWERED BY LOCAL INTELLIGENCE
-                </div>
-            </div>
-
-        </section>
-    </main>
-</div>
-
-<script>
+  <script>
     const API_URL = "/chat";
+    const HEALTH_URL = "/health";
 
-    const messages = document.getElementById("messages");
-    const input = document.getElementById("messageInput");
+    const htmlEl = document.documentElement;
+    const chatShell = document.getElementById("chatShell");
+    const chatContainer = document.getElementById("chatContainer");
+    const hero = document.getElementById("hero");
+    const chatForm = document.getElementById("chatForm");
+    const promptInput = document.getElementById("promptInput");
     const sendBtn = document.getElementById("sendBtn");
+    const themeBtn = document.getElementById("themeBtn");
+    const clearBtn = document.getElementById("clearBtn");
+    const modelLabel = document.getElementById("modelLabel");
+    const statusDot = document.getElementById("statusDot");
 
-    let isLoading = false;
-    const SESSION_ID = crypto.randomUUID();
+    // Theme persistence
+    const savedTheme = localStorage.getItem("perfumes_ai_theme") || "light";
+    setTheme(savedTheme);
 
-    function addMessage(text, type) {
-        const welcome = document.getElementById("welcome");
-        if (welcome) welcome.remove();
-
-        const message = document.createElement("div");
-        message.className = `message ${type}`;
-
-        const avatar = document.createElement("div");
-        avatar.className = "avatar";
-
-        const icon = document.createElement("i");
-        icon.className = type === "user"
-            ? "bi bi-person-fill"
-            : "bi bi-stars";
-
-        avatar.appendChild(icon);
-
-        const bubble = document.createElement("div");
-        bubble.className = "bubble";
-        bubble.textContent = text;
-
-        message.appendChild(avatar);
-        message.appendChild(bubble);
-
-        messages.appendChild(message);
-        messages.scrollTop = messages.scrollHeight;
+    function setTheme(theme) {
+      htmlEl.setAttribute("data-theme", theme);
+      localStorage.setItem("perfumes_ai_theme", theme);
+      themeBtn.textContent = theme === "light" ? "الوضع الداكن" : "الوضع الفاتح";
     }
 
-    function showTyping() {
-        const message = document.createElement("div");
-        message.className = "message";
-        message.id = "typingIndicator";
-
-        message.innerHTML = `
-            <div class="avatar"><i class="bi bi-stars"></i></div>
-            <div class="bubble">
-                <div class="typing">
-                    <span></span><span></span><span></span>
-                </div>
-                <small style="color:var(--muted)">جاري تحليل سؤالك...</small>
-            </div>
-        `;
-
-        messages.appendChild(message);
-        messages.scrollTop = messages.scrollHeight;
-    }
-
-    function removeTyping() {
-        document.getElementById("typingIndicator")?.remove();
-    }
-
-    async function sendMessage() {
-        const message = input.value.trim();
-
-        if (!message || isLoading) return;
-
-        addMessage(message, "user");
-
-        input.value = "";
-        input.style.height = "auto";
-
-        isLoading = true;
-        sendBtn.disabled = true;
-        showTyping();
-
-        try {
-            const response = await fetch(API_URL, {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-		body: JSON.stringify({
-		    message,
-		    session_id: SESSION_ID
-		})
-            });
-
-            const data = await response.json();
-
-            if (!response.ok) {
-                throw new Error(data.detail || "حدث خطأ أثناء معالجة الطلب.");
-            }
-
-            removeTyping();
-            addMessage(data.answer, "assistant");
-
-        } catch (error) {
-            removeTyping();
-
-            addMessage(
-                "تعذر الاتصال بالمساعد.\n" + error.message,
-                "assistant"
-            );
-
-        } finally {
-            isLoading = false;
-            sendBtn.disabled = false;
-            input.focus();
-        }
-    }
-
-    function ask(question) {
-        input.value = question;
-        sendMessage();
-    }
-
-    function handleKey(event) {
-        if (event.key === "Enter" && !event.shiftKey) {
-            event.preventDefault();
-            sendMessage();
-        }
-    }
-
-    function clearChat() {
-        messages.innerHTML = `
-            <div class="welcome" id="welcome">
-                <div class="welcome-icon">
-                    <i class="bi bi-stars"></i>
-                </div>
-                <h2>مرحباً بك في Sales AI</h2>
-                <p>
-                    مساعدك الذكي لتحليل المبيعات.
-                    اكتب سؤالك باللغة العربية وسأبحث لك في قاعدة البيانات.
-                </p>
-            </div>
-        `;
-    }
-
-    input.addEventListener("input", () => {
-        input.style.height = "auto";
-        input.style.height = Math.min(input.scrollHeight, 120) + "px";
+    themeBtn.addEventListener("click", () => {
+      const current = htmlEl.getAttribute("data-theme");
+      setTheme(current === "light" ? "dark" : "light");
     });
-</script>
 
+    // Load active model status from /health
+    async function checkHealth() {
+      try {
+        const res = await fetch(HEALTH_URL);
+        if (!res.ok) throw new Error("health failed");
+        const data = await res.json();
+        modelLabel.textContent = (data.active_model || "READY").toUpperCase();
+        statusDot.classList.remove("offline");
+      } catch {
+        modelLabel.textContent = "OFFLINE";
+        statusDot.classList.add("offline");
+      }
+    }
+    checkHealth();
+
+    // Auto-resize textarea
+    promptInput.addEventListener("input", () => {
+      promptInput.style.height = "auto";
+      promptInput.style.height = Math.min(promptInput.scrollHeight, 140) + "px";
+    });
+
+    // Enter to submit
+    promptInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        chatForm.requestSubmit();
+      }
+    });
+
+    // Quick suggestion buttons
+    document.querySelectorAll(".suggestion-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        promptInput.value = btn.getAttribute("data-q");
+        chatForm.requestSubmit();
+      });
+    });
+
+    // Clear conversation
+    clearBtn.addEventListener("click", () => {
+      chatContainer.querySelectorAll(".message").forEach((el) => el.remove());
+      hero.style.display = "";
+      promptInput.focus();
+    });
+
+    function formatTimeNow() {
+      return new Date().toLocaleTimeString("en-GB", {
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+      });
+    }
+
+    function appendMessage(type, roleLabel, text, elapsedSec = null) {
+      hero.style.display = "none";
+
+      const article = document.createElement("article");
+      article.className = `message ${type}`;
+
+      const meta = document.createElement("div");
+      meta.className = "message-meta";
+
+      const dot = document.createElement("span");
+      dot.className = "message-dot";
+
+      const role = document.createElement("span");
+      role.className = "message-role";
+      role.textContent = roleLabel;
+
+      const time = document.createElement("span");
+      time.className = "font-code";
+      time.setAttribute("dir", "ltr");
+      time.textContent = formatTimeNow();
+
+      meta.append(dot, role, time);
+
+      if (elapsedSec !== null) {
+        const elapsed = document.createElement("span");
+        elapsed.className = "elapsed-tag";
+        elapsed.textContent = `${elapsedSec.toFixed(2)}s`;
+        meta.appendChild(elapsed);
+      }
+
+      const body = document.createElement("div");
+      body.className = "message-body";
+      body.textContent = text;
+
+      article.append(meta, body);
+      chatContainer.appendChild(article);
+      chatShell.scrollTop = chatShell.scrollHeight;
+      return article;
+    }
+
+    function appendLoading() {
+      hero.style.display = "none";
+      const article = document.createElement("article");
+      article.className = "message assistant";
+
+      const meta = document.createElement("div");
+      meta.className = "message-meta";
+      meta.innerHTML = `
+        <span class="message-dot"></span>
+        <span class="message-role" dir="ltr">PERFUMES // AI</span>
+        <span class="font-code" dir="ltr">${formatTimeNow()}</span>
+      `;
+
+      const body = document.createElement("div");
+      body.className = "message-body";
+      body.innerHTML = `
+        <div class="thinking-bar">
+          <span class="pulse-square"></span>
+          <span>جاري تحليل السؤال واستخراج البيانات...</span>
+        </div>
+      `;
+
+      article.append(meta, body);
+      chatContainer.appendChild(article);
+      chatShell.scrollTop = chatShell.scrollHeight;
+      return article;
+    }
+
+    chatForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const message = promptInput.value.trim();
+      if (!message) return;
+
+      promptInput.value = "";
+      promptInput.style.height = "auto";
+      promptInput.disabled = true;
+      sendBtn.disabled = true;
+
+      appendMessage("user", "YOU", message);
+      const loadingEl = appendLoading();
+      const start = performance.now();
+
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message }),
+        });
+
+        const elapsed = (performance.now() - start) / 1000;
+        loadingEl.remove();
+
+        if (!res.ok) {
+          let detail = "تعذر الاتصال بالمساعد.";
+          try {
+            const errData = await res.json();
+            if (errData.detail) detail = errData.detail;
+          } catch {}
+          appendMessage("error", "ERROR", detail, elapsed);
+        } else {
+          const data = await res.json();
+          appendMessage("assistant", "PERFUMES // AI", data.answer, elapsed);
+        }
+      } catch {
+        loadingEl.remove();
+        appendMessage("error", "ERROR", "تعذر الاتصال بالخادم المحلي. تأكد أن ./scripts/start-api.sh يعمل.");
+      } finally {
+        promptInput.disabled = false;
+        sendBtn.disabled = false;
+        promptInput.focus();
+      }
+    });
+  </script>
 </body>
 </html>
