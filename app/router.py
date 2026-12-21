@@ -153,7 +153,7 @@ def validate_arguments(arguments, tool: ToolDefinition) -> dict:
         else:
             if not isinstance(value, str) or not value.strip():
                 raise ValueError(f"Invalid value for {key}.")
-            cleaned[key] = value.strip()
+            cleaned[key] = value.strip(" '\"`,،.!?")
     return _expand_compact_args(cleaned, tool, "")
 
 

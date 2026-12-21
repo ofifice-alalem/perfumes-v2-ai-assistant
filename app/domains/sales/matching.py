@@ -117,30 +117,40 @@ def resolve_product_name(arguments: dict, user_message: str) -> dict:
     )
 
 
+ROLE_PREFIXES = ("البائع ", "بائع ", "الكاشير ", "كاشير ", "العميل ", "عميل ", "الزبون ", "زبون ")
+
+
 def resolve_salesperson_name(raw_name: str | None) -> str | None:
-    """Match a spoken/typed salesperson name (including 'الـ' prefix like 'السليم') against DB users."""
+    """Match a spoken/typed salesperson name (including role prefix/'الـ') against DB users."""
     if not raw_name:
         return None
+    cleaned = raw_name.strip(" '\"`,،.!?")
+    norm_cleaned = normalize_name(cleaned)
+    for prefix in ROLE_PREFIXES:
+        if norm_cleaned.startswith(prefix):
+            cleaned = cleaned[len(prefix):].strip()
+            break
+
     rows = execute_query("SELECT name FROM users ORDER BY name")
     users = [row["name"] for row in rows if row.get("name")]
     if not users:
-        return raw_name
+        return cleaned
 
     def _strip_al(s: str) -> str:
         norm = normalize_name(s)
         return norm[2:] if norm.startswith("ال") and len(norm) > 3 else norm
 
-    query = _strip_al(raw_name)
+    query = _strip_al(cleaned)
     by_norm = {normalize_name(u): u for u in users}
     by_stripped = {_strip_al(u): u for u in users}
-    if normalize_name(raw_name) in by_norm:
-        return by_norm[normalize_name(raw_name)]
+    if normalize_name(cleaned) in by_norm:
+        return by_norm[normalize_name(cleaned)]
     if query in by_stripped:
         return by_stripped[query]
     partial = [u for u in users if query and query in _strip_al(u)]
     if len(partial) == 1:
         return partial[0]
-    return raw_name
+    return cleaned
 
 
 def resolve_payment_method_name(raw_name: str | None) -> str | None:
