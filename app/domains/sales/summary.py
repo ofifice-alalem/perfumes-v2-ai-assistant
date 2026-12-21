@@ -9,7 +9,7 @@ from app.core.formatting import (
     serialize_row,
 )
 from app.database import execute_query
-from app.domains.sales.matching import resolve_product_name
+from app.domains.sales.matching import resolve_product_name, resolve_salesperson_name
 
 
 SQL_FILE = Path(__file__).resolve().parent / "sql" / "summary.sql"
@@ -17,6 +17,8 @@ SQL_FILE = Path(__file__).resolve().parent / "sql" / "summary.sql"
 
 def _run(arguments: dict, user_message: str) -> dict:
     resolve_product_name(arguments, user_message)
+    if arguments.get("salesperson_name"):
+        arguments["salesperson_name"] = resolve_salesperson_name(arguments["salesperson_name"])
     params = (
         arguments.get("date_from"),
         arguments.get("date_to"),
@@ -84,7 +86,7 @@ TOOL = ToolDefinition(
         "type": "function",
         "function": {
             "name": "get_sales_report",
-            "description": "General sales summary (totals, count, paid, due, average).",
+            "description": "Sales summary (totals, count, paid, due, avg). Use when filtering by one payment method, salesperson, customer, or category.",
             "parameters": {
                 "type": "object",
                 "properties": {

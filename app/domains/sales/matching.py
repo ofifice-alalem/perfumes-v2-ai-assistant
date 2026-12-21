@@ -117,6 +117,32 @@ def resolve_product_name(arguments: dict, user_message: str) -> dict:
     )
 
 
+def resolve_salesperson_name(raw_name: str | None) -> str | None:
+    """Match a spoken/typed salesperson name (including 'الـ' prefix like 'السليم') against DB users."""
+    if not raw_name:
+        return None
+    rows = execute_query("SELECT name FROM users ORDER BY name")
+    users = [row["name"] for row in rows if row.get("name")]
+    if not users:
+        return raw_name
+
+    def _strip_al(s: str) -> str:
+        norm = normalize_name(s)
+        return norm[2:] if norm.startswith("ال") and len(norm) > 3 else norm
+
+    query = _strip_al(raw_name)
+    by_norm = {normalize_name(u): u for u in users}
+    by_stripped = {_strip_al(u): u for u in users}
+    if normalize_name(raw_name) in by_norm:
+        return by_norm[normalize_name(raw_name)]
+    if query in by_stripped:
+        return by_stripped[query]
+    partial = [u for u in users if query and query in _strip_al(u)]
+    if len(partial) == 1:
+        return partial[0]
+    return raw_name
+
+
 def resolve_product_id(arguments: dict, user_message: str) -> dict:
     # Prefer the LLM-extracted product name; fall back to regex only if missing.
     original_name = arguments.get("product_name") or extract_product_name(user_message)

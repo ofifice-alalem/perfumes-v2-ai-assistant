@@ -8,12 +8,15 @@ from app.core.formatting import (
     serialize_rows,
 )
 from app.database import execute_query
+from app.domains.sales.matching import resolve_salesperson_name
 
 
 SQL_FILE = Path(__file__).resolve().parent / "sql" / "by_payment.sql"
 
 
 def _run(arguments: dict, user_message: str) -> list[dict]:
+    if arguments.get("salesperson_name"):
+        arguments["salesperson_name"] = resolve_salesperson_name(arguments["salesperson_name"])
     params = (
         arguments.get("date_from"),
         arguments.get("date_to"),
@@ -53,7 +56,7 @@ TOOL = ToolDefinition(
         "type": "function",
         "function": {
             "name": "get_sales_by_payment_method",
-            "description": "Sales breakdown by payment method and debts.",
+            "description": "Breakdown comparing ALL payment methods and debts (not for a single payment method filter).",
             "parameters": {
                 "type": "object",
                 "properties": {
