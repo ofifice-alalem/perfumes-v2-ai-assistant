@@ -1,0 +1,171 @@
+import json
+import logging
+import time
+from datetime import date
+
+from app.core.arabic import (
+    apply_default_year,
+    extract_date_range,
+    normalize_arabic_numbers,
+    normalize_name,
+)
+from app.core.base import ToolDefinition
+from app.core.registry import discover_tools, get_tool
+from app.domains.sales.matching import get_latest_sales_year
+from app.llm import call_tool_llm
+
+
+logger = logging.getLogger(__name__)
+
+GREETING_WORDS = frozenset(
+    {
+        "مرحبا",
+        "اهلا",
+        "هلا",
+        "السلام عليكم",
+        "سلام",
+        "صباح الخير",
+        "مساء الخير",
+        "هاي",
+        "hello",
+        "hi",
+        "hey",
+    }
+)
+
+GREETING_REPLY = (
+    "أهلاً بك! أنا مساعد المبيعات لمنظومة Perfumes_v2.\n"
+    "يمكنك سؤالي عن:\n"
+    "- إجمالي المبيعات (مثلاً: كم إجمالي المبيعات في شهر 2 سنة 2025؟)\n"
+    "- تفصيل المبيعات حسب وسيلة الدفع أو الديون\n"
+    "- مبيعات منتج محدد (مثلاً: مبيعات المنتج عود ملكي لشهر 5)"
+)
+
+TEXTUAL_FILTERS = frozenset(
+    {
+        "salesperson_name",
+        "customer_name",
+        "payment_method_name",
+        "category_name",
+        "product_names",
+        "product_name",
+    }
+)
+
+
+def select_tool(user_message: str, default_tool: str = "get_sales_report") -> ToolDefinition:
+    """Pick the best matching tool from all auto-discovered domains."""
+    norm_message = normalize_name(user_message)
+    candidates = sorted(
+        discover_tools().values(),
+        key=lambda t: t.priority,
+        reverse=True,
+    )
+    for tool in candidates:
+        if tool.keywords and any(normalize_name(k) in norm_message for k in tool.keywords):
+            return tool
+    return get_tool(default_tool)
+
+
+def validate_arguments(arguments, tool: ToolDefinition) -> dict:
+    if not isinstance(arguments, dict):
+        raise ValueError("Invalid tool arguments.")
+    if not set(arguments).issubset(tool.allowed_params):
+        raise ValueError("Unsupported report parameters.")
+
+    cleaned = {}
+    for key, value in arguments.items():
+        if value is None or value == "":
+            continue
+        if key in {"date_from", "date_to"}:
+            if not isinstance(value, str) or len(value) != 10:
+                raise ValueError(f"Invalid date for {key}.")
+            try:
+                date.fromisoformat(value)
+            except ValueError as error:
+                raise ValueError(f"Invalid date for {key}.") from error
+            cleaned[key] = value
+        else:
+            if not isinstance(value, str) or not value.strip():
+                raise ValueError(f"Invalid value for {key}.")
+            cleaned[key] = value.strip()
+    return cleaned
+
+
+def remove_unrequested_filters(arguments: dict, user_message: str) -> dict:
+    """Keep only textual filters explicitly mentioned by the user (Arabic-normalized)."""
+    cleaned = {}
+    normalized_message = normalize_name(normalize_arabic_numbers(user_message))
+
+    for key, value in arguments.items():
+        if key not in TEXTUAL_FILTERS:
+            cleaned[key] = value
+            continue
+        if not isinstance(value, str):
+            continue
+        value = value.strip()
+        if not value:
+            continue
+        normalized_value = normalize_name(normalize_arabic_numbers(value))
+        if normalized_value and normalized_value in normalized_message:
+            cleaned[key] = value
+        else:
+            logger.info("Ignored unrequested filter: %s = %s", key, value)
+    return cleaned
+
+
+def prepare_arguments(raw_args: dict, tool: ToolDefinition, user_message: str) -> dict:
+    arguments = validate_arguments(raw_args, tool)
+    arguments = remove_unrequested_filters(arguments, user_message)
+
+    # Deterministic date extraction overrides LLM dates (prevents off-by-one month bugs).
+    extracted_dates = extract_date_range(user_message, latest_year_fn=get_latest_sales_year)
+    if extracted_dates:
+        arguments.update(extracted_dates)
+    else:
+        arguments = apply_default_year(arguments, user_message, get_latest_sales_year)
+
+    return arguments
+
+
+def is_greeting(user_message: str) -> bool:
+    cleaned = normalize_name(user_message).strip("!.؟?,، ")
+    return cleaned in {normalize_name(g) for g in GREETING_WORDS}
+
+
+def chat(user_message: str) -> str:
+    total_start = time.perf_counter()
+
+    if is_greeting(user_message):
+        logger.info("Handled greeting directly (no LLM call)")
+        return GREETING_REPLY
+
+    tool = select_tool(user_message)
+    logger.info("Routed request | domain=%s | tool=%s", tool.domain, tool.name)
+
+    tool_calls, metrics = call_tool_llm(user_message, [tool])
+    if not tool_calls:
+        fallback_text = metrics.get("content") or (
+            "لم أفهم طلب التقرير المطلوب. يمكنك السؤال عن إجمالي المبيعات، "
+            "تفصيل وسائل الدفع، أو مبيعات منتج محدد."
+        )
+        logger.info("No tool call returned; replying conversationally")
+        return fallback_text
+
+    answers = []
+    for tool_call in tool_calls:
+        fn = tool_call.get("function", {})
+        if fn.get("name") != tool.name:
+            raise ValueError("Unexpected tool selected by model.")
+
+        arguments = prepare_arguments(fn.get("arguments", {}), tool, user_message)
+        logger.info("Executing %s | args=%s", tool.name, json.dumps(arguments, ensure_ascii=False))
+
+        db_start = time.perf_counter()
+        result = tool.handler(arguments, user_message)
+        logger.info("DB query done in %.3fs", time.perf_counter() - db_start)
+
+        answers.append(tool.formatter(result, arguments))
+
+    logger.info("Total request time: %.2fs", time.perf_counter() - total_start)
+    return "\n\n".join(answers)

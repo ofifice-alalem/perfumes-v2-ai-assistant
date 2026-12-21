@@ -1,0 +1,49 @@
+[
+  {
+    "id": "general_total_with_year",
+    "prompt": "كم إجمالي المبيعات في شهر 1 سنة 2025؟",
+    "expected_tool": "get_sales_report",
+    "expected_args": {
+      "date_from": "2025-01-01",
+      "date_to": "2025-01-31"
+    }
+  },
+  {
+    "id": "general_salesperson",
+    "prompt": "أعطني مبيعات البائع أحمد في شهر 3 سنة 2025",
+    "expected_tool": "get_sales_report",
+    "expected_args": {
+      "salesperson_name": "أحمد",
+      "date_from": "2025-03-01",
+      "date_to": "2025-03-31"
+    }
+  },
+  {
+    "id": "payment_breakdown",
+    "prompt": "أريد تفصيل المبيعات حسب وسيلة الدفع لشهر 2 سنة 2025",
+    "expected_tool": "get_sales_by_payment_method",
+    "expected_args": {
+      "date_from": "2025-02-01",
+      "date_to": "2025-02-28"
+    }
+  },
+  {
+    "id": "payment_debts_only",
+    "prompt": "ما هي الديون والآجل في شهر 4 سنة 2025؟",
+    "expected_tool": "get_sales_by_payment_method",
+    "expected_args": {
+      "date_from": "2025-04-01",
+      "date_to": "2025-04-30"
+    }
+  },
+  {
+    "id": "product_specific",
+    "prompt": "تقرير مبيعات المنتج عود ملكي لشهر 5 سنة 2025",
+    "expected_tool": "get_product_sales_report",
+    "expected_args": {
+      "product_name": "عود ملكي",
+      "date_from": "2025-05-01",
+      "date_to": "2025-05-31"
+    }
+  }
+]

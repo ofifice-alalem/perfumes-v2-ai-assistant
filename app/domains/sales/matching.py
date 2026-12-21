@@ -1,0 +1,120 @@
+import re
+from difflib import SequenceMatcher
+
+from app.core.arabic import normalize_name
+from app.core.base import ClarificationNeeded
+from app.database import execute_query
+
+
+def get_latest_sales_year() -> int | None:
+    rows = execute_query(
+        """
+        SELECT YEAR(MAX(created_at)) AS latest_year
+        FROM invoices
+        WHERE deleted_at IS NULL
+        """
+    )
+    if not rows or rows[0]["latest_year"] is None:
+        return None
+    return int(rows[0]["latest_year"])
+
+
+def extract_product_name(message: str) -> str | None:
+    pattern = (
+        r"(?:المنتج|منتج)\s+(.+?)"
+        r"(?=\s+(?:من|إلى|الى|حتى)\s+(?:شهر|تاريخ)"
+        r"|\s+لشهر\b|\s+في\s+شهر\b"
+        r"|[،,]|$)"
+    )
+    match = re.search(pattern, message, re.IGNORECASE)
+    return match.group(1).strip() if match else None
+
+
+def match_product_name(user_name: str) -> dict:
+    if not user_name:
+        return {"status": "not_found"}
+
+    rows = execute_query("SELECT name FROM products ORDER BY name")
+    products = [row["name"] for row in rows]
+    if not products:
+        return {"status": "not_found"}
+
+    query = normalize_name(user_name)
+    normalized_products = {normalize_name(name): name for name in products}
+
+    if query in normalized_products:
+        return {"status": "matched", "name": normalized_products[query], "score": 100}
+
+    partial_matches = [name for name in products if query in normalize_name(name)]
+    if len(partial_matches) == 1:
+        return {"status": "matched", "name": partial_matches[0], "score": 100}
+
+    scores = [
+        (name, SequenceMatcher(None, query, normalize_name(name)).ratio() * 100)
+        for name in products
+    ]
+    scores.sort(key=lambda item: item[1], reverse=True)
+    best_name, best_score = scores[0]
+
+    if best_score >= 90:
+        return {"status": "matched", "name": best_name, "score": round(best_score, 1)}
+    if best_score >= 75:
+        return {"status": "confirmation", "name": best_name, "score": round(best_score, 1)}
+
+    return {
+        "status": "not_found",
+        "suggestions": [
+            {"name": name, "score": round(score, 1)} for name, score in scores[:3]
+        ],
+    }
+
+
+def _clarification_message(original_name: str, result: dict) -> str:
+    if result["status"] == "confirmation":
+        return (
+            f"هل تقصد المنتج «{result['name']}»؟ "
+            f"نسبة التشابه {result['score']}%. "
+            "يرجى تأكيد اسم المنتج."
+        )
+    suggestions = result.get("suggestions", [])
+    if suggestions:
+        names = "، ".join(item["name"] for item in suggestions)
+        return (
+            f"لم أتمكن من تحديد المنتج «{original_name}». "
+            f"أقرب المنتجات: {names}. "
+            "يرجى كتابة الاسم بشكل أوضح."
+        )
+    return f"لم يتم العثور على المنتج «{original_name}» في قاعدة البيانات."
+
+
+def resolve_product_name(arguments: dict, user_message: str) -> dict:
+    original_name = extract_product_name(user_message)
+    if not original_name:
+        return arguments
+
+    result = match_product_name(original_name)
+    if result["status"] == "matched":
+        arguments["product_names"] = result["name"]
+        return arguments
+    raise ClarificationNeeded(_clarification_message(original_name, result))
+
+
+def resolve_product_id(arguments: dict, user_message: str) -> dict:
+    original_name = extract_product_name(user_message) or arguments.get("product_name")
+    if not original_name:
+        raise ClarificationNeeded("يرجى تحديد اسم المنتج.")
+
+    result = match_product_name(original_name)
+    if result["status"] != "matched":
+        raise ClarificationNeeded(_clarification_message(original_name, result))
+
+    rows = execute_query(
+        "SELECT id, name FROM products WHERE name = %s LIMIT 1",
+        (result["name"],),
+    )
+    if not rows:
+        raise ClarificationNeeded(f"لم يتم العثور على معرّف المنتج «{result['name']}».")
+
+    arguments["product_id"] = int(rows[0]["id"])
+    arguments["product_name"] = rows[0]["name"]
+    return arguments

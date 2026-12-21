@@ -1,0 +1,122 @@
+from decimal import Decimal
+from pathlib import Path
+
+from app.core.base import ToolDefinition
+from app.core.formatting import (
+    format_amount,
+    get_report_period,
+    get_report_subject,
+    serialize_row,
+)
+from app.database import execute_query
+from app.domains.sales.matching import resolve_product_name
+
+
+SQL_FILE = Path(__file__).resolve().parent / "sql" / "summary.sql"
+
+
+def _run(arguments: dict, user_message: str) -> dict:
+    resolve_product_name(arguments, user_message)
+    params = (
+        arguments.get("date_from"),
+        arguments.get("date_to"),
+        arguments.get("salesperson_name"),
+        arguments.get("customer_name"),
+        arguments.get("payment_method_name"),
+        arguments.get("category_name"),
+        arguments.get("product_names"),
+    )
+    rows = execute_query(SQL_FILE.read_text(encoding="utf-8"), params)
+    if not rows:
+        return serialize_row(
+            {
+                "total_sales": Decimal("0"),
+                "invoices_count": 0,
+                "total_paid": Decimal("0"),
+                "total_due": Decimal("0"),
+                "average_invoice": Decimal("0"),
+            }
+        )
+    return serialize_row(rows[0])
+
+
+def _format(report: dict, filters: dict) -> str:
+    count = report["invoices_count"]
+    if count == 0:
+        return "لم يتم العثور على فواتير مطابقة لمعايير البحث."
+
+    total = report["total_sales"]
+    paid = report["total_paid"]
+    due = report["total_due"]
+    average = report["average_invoice"]
+    subject = get_report_subject(filters)
+    period = get_report_period(filters)
+
+    lines = [
+        f"إليك ملخص {subject}{period}:",
+        "",
+        f"إجمالي المبيعات: {format_amount(total)}",
+        f"عدد الفواتير: {count:,}",
+        f"إجمالي المدفوع: {format_amount(paid)}",
+        f"إجمالي المتبقي: {format_amount(due)}",
+        f"متوسط الفاتورة: {format_amount(average)}",
+        "",
+    ]
+
+    if due > 0:
+        lines.append(f"يوجد مبلغ مستحق قدره {format_amount(due)} على {subject}.")
+        if paid == 0:
+            lines.append("لم يتم تسجيل أي مبلغ مدفوع في هذه الفواتير.")
+        if filters.get("customer_name"):
+            lines.append(f"هل تريد معرفة تفاصيل دين العميل {filters['customer_name']}؟")
+        else:
+            lines.append("هل تريد معرفة تفاصيل المبالغ المتبقية؟")
+    else:
+        lines.append("تم سداد كامل قيمة الفواتير، ولا يوجد مبلغ متبقٍ.")
+
+    return "\n".join(lines)
+
+
+TOOL = ToolDefinition(
+    name="get_sales_report",
+    domain="sales",
+    schema={
+        "type": "function",
+        "function": {
+            "name": "get_sales_report",
+            "description": (
+                "Run the general sales report. Use for total sales, invoice count, "
+                "paid amount, due amount, and average invoice. Never generate SQL or use IDs."
+            ),
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "date_from": {"type": "string", "description": "Start date (YYYY-MM-DD)."},
+                    "date_to": {"type": "string", "description": "End date (YYYY-MM-DD)."},
+                    "salesperson_name": {"type": "string", "description": "Exact salesperson name."},
+                    "customer_name": {"type": "string", "description": "Exact customer name."},
+                    "payment_method_name": {"type": "string", "description": "Payment method name."},
+                    "category_name": {"type": "string", "description": "Category name."},
+                    "product_names": {"type": "string", "description": "Comma-separated product names."},
+                },
+                "required": [],
+                "additionalProperties": False,
+            },
+        },
+    },
+    allowed_params=frozenset(
+        {
+            "date_from",
+            "date_to",
+            "salesperson_name",
+            "customer_name",
+            "payment_method_name",
+            "category_name",
+            "product_names",
+        }
+    ),
+    handler=_run,
+    formatter=_format,
+    keywords=(),
+    priority=0,
+)
