@@ -3,7 +3,7 @@
 
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>PERFUMES // AI — مساعد المبيعات الذكي</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -64,6 +64,7 @@
       --danger: #dc2626;
       --danger-tint: rgba(220, 38, 38, 0.08);
       --danger-border: rgba(220, 38, 38, 0.35);
+      --warning: #b45309;
     }
 
     html[data-theme="dark"] {
@@ -115,6 +116,7 @@
       --danger: #f87171;
       --danger-tint: rgba(248, 113, 113, 0.12);
       --danger-border: rgba(248, 113, 113, 0.4);
+      --warning: #fbbf24;
     }
 
     * {
@@ -127,6 +129,7 @@
     html,
     body {
       height: 100%;
+      height: 100dvh;
     }
 
     body {
@@ -502,7 +505,7 @@
       direction: ltr;
     }
 
-    /* ================= Vivid Report Cards (MIRAGE 0px) ================= */
+    /* ================= Vivid Report Cards (MIRAGE /subscriptions KPI Strip) ================= */
     .report-card {
       display: flex;
       flex-direction: column;
@@ -515,8 +518,6 @@
       align-items: baseline;
       justify-content: space-between;
       gap: 8px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--divider);
     }
 
     .report-title {
@@ -533,34 +534,39 @@
       direction: ltr;
     }
 
+    /* Open hairline KPI strip matching /subscriptions */
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 10px;
+      border-top: 1px solid var(--divider);
+      border-bottom: 1px solid var(--divider);
     }
 
     .kpi-box {
-      padding: 12px 14px;
-      border: 1px solid var(--divider);
-      background: var(--bg-void);
-      border-top: 2px solid var(--divider-strong);
+      padding: 18px 20px;
+      background: transparent;
+      border: none;
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 8px;
     }
 
-    .kpi-box.accent-magenta {
-      border-top-color: var(--magenta);
-      background: var(--magenta-tint);
+    .kpi-box+.kpi-box {
+      border-inline-start: 1px solid var(--divider);
     }
 
-    .kpi-box.accent-cyan {
-      border-top-color: var(--cyan);
-      background: var(--cyan-tint);
+    .kpi-box:first-child {
+      padding-inline-start: 0;
+    }
+
+    .kpi-box:last-child {
+      padding-inline-end: 0;
     }
 
     .kpi-label {
-      font-size: 11.5px;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
       color: var(--text-muted);
     }
 
@@ -570,12 +576,13 @@
       justify-content: flex-start;
       gap: 6px;
       font-family: 'Chakra Petch', 'Tajawal', sans-serif;
-      font-size: 20px;
-      font-weight: 600;
+      font-size: 28px;
+      font-weight: 500;
+      line-height: 1.05;
       color: var(--text-primary);
       font-variant-numeric: tabular-nums;
       direction: rtl;
-      letter-spacing: 0.02em;
+      letter-spacing: 0.03em;
     }
 
     .kpi-num {
@@ -591,6 +598,10 @@
       color: var(--cyan);
     }
 
+    .kpi-box.accent-warning .kpi-value {
+      color: var(--warning);
+    }
+
     .kpi-unit {
       font-family: 'Tajawal', sans-serif;
       font-size: 12px;
@@ -598,19 +609,49 @@
       color: var(--text-subtle);
     }
 
+    @media (max-width: 640px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .kpi-box {
+        padding: 14px 12px !important;
+      }
+
+      .kpi-box+.kpi-box {
+        border-inline-start: none;
+      }
+
+      .kpi-box:nth-child(even) {
+        border-inline-start: 1px solid var(--divider);
+      }
+
+      .kpi-box:nth-child(n+3) {
+        border-top: 1px solid var(--divider);
+      }
+
+      .kpi-value {
+        font-size: 22px;
+      }
+    }
+
     .bar-list {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      border-top: 1px solid var(--divider);
+      border-bottom: 1px solid var(--divider);
     }
 
     .bar-row {
       display: flex;
       flex-direction: column;
-      gap: 5px;
-      padding: 10px 12px;
-      border: 1px solid var(--divider);
-      background: var(--bg-void);
+      gap: 6px;
+      padding: 12px 0;
+      background: transparent;
+    }
+
+    .bar-row+.bar-row {
+      border-top: 1px solid var(--divider);
     }
 
     .bar-meta {
@@ -618,7 +659,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      font-size: 13px;
+      font-size: 13.5px;
     }
 
     .bar-name {
@@ -651,7 +692,7 @@
     }
 
     .bar-track {
-      height: 6px;
+      height: 4px;
       width: 100%;
       background: var(--divider);
       overflow: hidden;
@@ -771,6 +812,54 @@
       color: var(--text-subtle);
     }
 
+    .mic-btn {
+      flex-shrink: 0;
+      width: 50px;
+      border: none;
+      border-inline-start: 1px solid var(--divider);
+      background: transparent;
+      color: var(--cyan);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 160ms ease, color 160ms ease, box-shadow 160ms ease;
+    }
+
+    .mic-btn:hover:not(:disabled) {
+      background: var(--cyan-tint);
+      color: var(--text-primary);
+    }
+
+    .mic-btn.recording {
+      background: var(--magenta-tint);
+      color: var(--magenta);
+      box-shadow: inset 0 0 0 1px var(--magenta);
+      animation: micPulse 1.1s infinite ease-in-out;
+    }
+
+    .mic-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    @keyframes micPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.55; }
+    }
+
+    .voice-status {
+      font-size: 12px;
+      color: var(--magenta-text);
+      display: none;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .voice-status.visible {
+      display: flex;
+    }
+
     .send-btn {
       flex-shrink: 0;
       min-width: 112px;
@@ -797,40 +886,102 @@
       cursor: not-allowed;
     }
 
-    .composer-hint {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 11px;
-      color: var(--text-subtle);
-    }
-
     @media (max-width: 640px) {
+      .topbar {
+        height: 58px;
+      }
+
+      .topbar-inner {
+        padding: 0 12px;
+        gap: 8px;
+      }
+
+      .brand {
+        font-size: 11px;
+        letter-spacing: 0.16em;
+      }
 
       .brand-sub,
       .divider-v {
         display: none;
       }
 
-      .topbar-inner {
-        padding: 0 14px;
+      .header-actions {
+        gap: 6px;
+      }
+
+      .status-pill {
+        height: 28px;
+        padding: 0 8px;
+        font-size: 10px;
+        max-width: 118px;
+      }
+
+      .status-pill #modelLabel {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .outline-btn {
+        height: 28px;
+        padding: 0 9px;
+        font-size: 11px;
       }
 
       .chat-shell {
-        padding: 18px 14px;
+        padding: 14px 12px 12px;
+      }
+
+      .chat-container {
+        gap: 14px;
+      }
+
+      .hero {
+        padding: 20px 0;
+      }
+
+      .hero h1 {
+        font-size: 1.5rem;
+      }
+
+      .hero p {
+        font-size: 13.5px;
+        margin-bottom: 18px;
+      }
+
+      .message-body {
+        padding: 12px 13px;
+        font-size: 14px;
       }
 
       .composer-wrap {
-        padding: 12px 14px 16px;
+        padding: 10px 12px max(12px, env(safe-area-inset-bottom));
+      }
+
+      .composer textarea {
+        font-size: 16px;
+        padding: 11px 12px;
+        min-height: 48px;
+      }
+
+      .mic-btn {
+        width: 48px;
       }
 
       .send-btn {
-        min-width: 84px;
-        padding: 0 14px;
+        min-width: 72px;
+        padding: 0 12px;
+        font-size: 13.5px;
       }
 
       .suggestions {
         grid-template-columns: 1fr;
+        gap: 8px;
+      }
+
+      .suggestion-btn {
+        padding: 10px 12px;
       }
     }
   </style>
@@ -897,15 +1048,21 @@
 
   <footer class="composer-wrap">
     <div class="composer-inner">
+      <div class="voice-status" id="voiceStatus" role="status" aria-live="polite"></div>
       <form class="composer" id="chatForm">
         <textarea id="promptInput" rows="1" placeholder="اكتب سؤالك عن المبيعات، العملاء، الديون، أو منتج محدد..."
           autocomplete="off"></textarea>
+        <button class="mic-btn" id="micBtn" type="button" aria-label="التحدث بالصوت" title="التحدث بالصوت (عربي)">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+            <rect x="9" y="3" width="6" height="11" />
+            <path d="M5 11a7 7 0 0 0 14 0" />
+            <line x1="12" y1="18" x2="12" y2="21" />
+            <line x1="8" y1="21" x2="16" y2="21" />
+          </svg>
+        </button>
         <button class="send-btn" id="sendBtn" type="submit">إرسال</button>
       </form>
-      <div class="composer-hint">
-        <span>Enter للإرسال · Shift + Enter لسطر جديد</span>
-        <span class="font-code" dir="ltr">LOCAL // ISOLATED OLLAMA</span>
-      </div>
     </div>
   </footer>
 
@@ -920,6 +1077,8 @@
     const chatForm = document.getElementById("chatForm");
     const promptInput = document.getElementById("promptInput");
     const sendBtn = document.getElementById("sendBtn");
+    const micBtn = document.getElementById("micBtn");
+    const voiceStatus = document.getElementById("voiceStatus");
     const themeBtn = document.getElementById("themeBtn");
     const clearBtn = document.getElementById("clearBtn");
     const modelLabel = document.getElementById("modelLabel");
@@ -983,6 +1142,97 @@
       hero.style.display = "";
       promptInput.focus();
     });
+
+    // ================= Web Speech API (Arabic Voice Input) =================
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition = null;
+    let isListening = false;
+    let voiceBaseText = "";
+    let statusTimer = null;
+
+    function showVoiceStatus(text, autoHideMs = 0) {
+      clearTimeout(statusTimer);
+      voiceStatus.textContent = text;
+      voiceStatus.classList.add("visible");
+      if (autoHideMs > 0) {
+        statusTimer = setTimeout(() => {
+          voiceStatus.classList.remove("visible");
+          voiceStatus.textContent = "";
+        }, autoHideMs);
+      }
+    }
+
+    function hideVoiceStatus() {
+      clearTimeout(statusTimer);
+      voiceStatus.classList.remove("visible");
+      voiceStatus.textContent = "";
+    }
+
+    function setListeningUI(active) {
+      isListening = active;
+      micBtn.classList.toggle("recording", active);
+      micBtn.setAttribute("aria-label", active ? "إيقاف التسجيل" : "التحدث بالصوت");
+      if (active) {
+        showVoiceStatus("● جاري الاستماع... تحدث الآن باللغة العربية");
+      } else {
+        hideVoiceStatus();
+      }
+    }
+
+    if (SpeechRecognition) {
+      recognition = new SpeechRecognition();
+      recognition.lang = "ar-LY";
+      recognition.continuous = false;
+      recognition.interimResults = true;
+
+      recognition.addEventListener("start", () => {
+        voiceBaseText = promptInput.value.trim();
+        setListeningUI(true);
+      });
+
+      recognition.addEventListener("result", (event) => {
+        let transcript = "";
+        for (let i = 0; i < event.results.length; i++) {
+          transcript += event.results[i][0].transcript;
+        }
+        const combined = [voiceBaseText, transcript.trim()].filter(Boolean).join(" ");
+        promptInput.value = combined;
+        promptInput.style.height = "auto";
+        promptInput.style.height = Math.min(promptInput.scrollHeight, 140) + "px";
+      });
+
+      recognition.addEventListener("error", (event) => {
+        setListeningUI(false);
+        const errMap = {
+          "not-allowed": "يرجى السماح بصلاحية الميكروفون في المتصفح (يتطلب HTTPS أو localhost).",
+          "no-speech": "لم يتم التقاط صوت، حاول مرة أخرى.",
+          "network": "تأكد من الاتصال بالإنترنت لاستخدام الإدخال الصوتي.",
+          "audio-capture": "لم يتم العثور على ميكروفون.",
+        };
+        showVoiceStatus(errMap[event.error] || "تعذر تشغيل الإدخال الصوتي.", 4000);
+      });
+
+      recognition.addEventListener("end", () => {
+        setListeningUI(false);
+        promptInput.focus();
+      });
+
+      micBtn.addEventListener("click", () => {
+        if (isListening) {
+          recognition.stop();
+        } else {
+          try {
+            recognition.start();
+          } catch {
+            showVoiceStatus("تعذر بدء التسجيل، حاول مجدداً.", 3000);
+          }
+        }
+      });
+    } else {
+      micBtn.addEventListener("click", () => {
+        showVoiceStatus("هذا المتصفح لا يدعم الإدخال الصوتي المباشر (جرّب Chrome أو Edge).", 4500);
+      });
+    }
 
     function formatTimeNow() {
       return new Date().toLocaleTimeString("en-GB", {
@@ -1066,7 +1316,7 @@
           createKpiBox("إجمالي المبيعات", fmtMoney(result.total_sales), "دينار", "accent-magenta"),
           createKpiBox("عدد الفواتير", fmtInt(result.invoices_count), "فاتورة"),
           createKpiBox("إجمالي المدفوع", fmtMoney(result.total_paid), "دينار", "accent-cyan"),
-          createKpiBox("المتبقي الآجل", fmtMoney(result.total_due), "دينار"),
+          createKpiBox("المتبقي الآجل", fmtMoney(result.total_due), "دينار", result.total_due > 0 ? "accent-warning" : ""),
         );
         card.appendChild(grid);
 

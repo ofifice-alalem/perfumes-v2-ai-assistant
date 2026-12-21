@@ -55,4 +55,4 @@ def get_api_host() -> str:
 
 
 def get_api_port() -> int:
-    return int(os.environ.get("API_PORT", "8001").strip())
+    return int(os.environ.get("API_PORT", "8000").strip())
