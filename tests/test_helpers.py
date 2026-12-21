@@ -56,6 +56,18 @@ class TestCoreAndSalesDomain(unittest.TestCase):
             latest_year_fn=lambda: 2026,
         )
         self.assertEqual(spoken_between, {"date_from": "2026-05-01", "date_to": "2026-11-30"})
+        for phrase in (
+            "اريد مبيعات العميل منصور من شهر خمسه لشهر 12",
+            "مبيعات العميل منصور بين شهرين 5 و 12",
+            "مبيعات العميل منصور من 5 ل 12",
+            "مبيعات العميل منصور من شهر 5 لين شهر 12",
+            "مبيعات العميل منصور من شهر 5 الى 12",
+        ):
+            self.assertEqual(
+                extract_date_range(phrase, latest_year_fn=lambda: 2026),
+                {"date_from": "2026-05-01", "date_to": "2026-12-31"},
+                msg=phrase,
+            )
 
     def test_remove_unrequested_filters_handles_hamza_difference(self):
         args = {"salesperson_name": "احمد", "customer_name": "خالد غير مذكور"}

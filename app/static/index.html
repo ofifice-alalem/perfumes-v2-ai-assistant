@@ -1195,10 +1195,16 @@
       }
     }
 
-    function stopVoiceCapture() {
+    function stopVoiceCapture(abortNow = false) {
       userStoppedMic = true;
+      if (abortNow) {
+        voiceBaseText = "";
+      }
       if (recognition && isListening) {
-        try { recognition.stop(); } catch {}
+        try {
+          if (abortNow) recognition.abort();
+          else recognition.stop();
+        } catch {}
       }
       setListeningUI(false);
     }
@@ -1214,6 +1220,7 @@
       });
 
       recognition.addEventListener("result", (event) => {
+        if (userStoppedMic) return;
         let finalText = "";
         let interimText = "";
         for (let i = 0; i < event.results.length; i++) {
@@ -1277,7 +1284,8 @@
       });
 
       chatForm.addEventListener("submit", () => {
-        if (!userStoppedMic) stopVoiceCapture();
+        voiceBaseText = "";
+        if (!userStoppedMic) stopVoiceCapture(true);
       });
     } else {
       micBtn.addEventListener("click", () => {

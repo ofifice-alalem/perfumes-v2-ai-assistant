@@ -128,10 +128,10 @@ def extract_date_range(
     """Deterministically extract month ranges, single months, or Arabic month names."""
     text = _normalize_month_words(normalize_arabic_numbers(message))
 
-    # 1) Numeric month range: "من شهر 1 إلى 3" / "من 1 حتى 3" / "بين شهري 8 و 10"
+    # 1) Numeric month range: "من شهر 1 إلى 3" / "من شهر خمسه لشهر 12" / "بين شهرين 5 و 12" / "من 5 لـ 12"
     range_match = re.search(
-        r"(?:من\s+(?:شهر\s+)?(\d{1,2})\s+(?:إلى|الى|الي|حتى|لغاية)\s+(?:شهر\s+)?(\d{1,2})"
-        r"|بين\s+(?:شهري|شهرين|شهر)\s+(\d{1,2})\s+(?:و\s*|(?:إلى|الى|الي|حتى)\s+)(?:شهر\s+)?(\d{1,2}))",
+        r"(?:من\s+(?:شهر\s+)?(\d{1,2})\s+(?:إلى|الى|الي|حتى|لغاية|لعند|لين|الين|لشهر|لـ?)\s*(?:شهر\s+)?(\d{1,2})"
+        r"|بين\s+(?:شهري|شهرين|شهر)\s+(\d{1,2})\s+(?:و\s*|(?:إلى|الى|الي|حتى|لشهر|لـ?)\s*)(?:شهر\s+)?(\d{1,2}))",
         text,
     )
     if range_match:
