@@ -70,20 +70,13 @@ TOOL = ToolDefinition(
         "type": "function",
         "function": {
             "name": "get_product_sales_report",
-            "description": (
-                "Use whenever the user asks about sales of a specific product, "
-                "including payment method breakdown. Do not use the general payment "
-                "report for product-specific requests. Never generate SQL or IDs."
-            ),
+            "description": "Sales and payment breakdown for a specific product.",
             "parameters": {
                 "type": "object",
                 "properties": {
-                    "date_from": {"type": "string", "description": "Start date (YYYY-MM-DD)."},
-                    "date_to": {"type": "string", "description": "End date (YYYY-MM-DD)."},
-                    "product_name": {
-                        "type": "string",
-                        "description": "Product name exactly as mentioned by the user.",
-                    },
+                    "date_from": {"type": "string", "description": "YYYY-MM-DD"},
+                    "date_to": {"type": "string", "description": "YYYY-MM-DD"},
+                    "product_name": {"type": "string", "description": "Product name"},
                 },
                 "required": ["product_name"],
                 "additionalProperties": False,

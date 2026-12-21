@@ -7,7 +7,7 @@ from pydantic import BaseModel, Field
 
 from app.config import BASE_DIR, get_active_model, get_ollama_host
 from app.core.base import ClarificationNeeded
-from app.core.registry import list_tools
+from app.core.registry import list_domains, list_tools
 from app.router import chat
 
 
@@ -50,7 +50,7 @@ async def health():
 
 @app.get("/tools")
 async def tools_endpoint():
-    return {"tools": list_tools()}
+    return {"domains": list_domains(), "tools": list_tools()}
 
 
 @app.post("/chat", response_model=ChatResponse)

@@ -35,7 +35,11 @@ def call_tool_llm(
         "tool_choice": "required",
         "stream": False,
         "think": False,
-        "options": {"num_predict": 64},
+        "options": {
+            "num_ctx": 2048,
+            "num_predict": 96,
+            "temperature": 0,
+        },
     }
 
     start = time.perf_counter()

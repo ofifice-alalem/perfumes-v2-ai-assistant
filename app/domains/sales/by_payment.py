@@ -48,17 +48,13 @@ TOOL = ToolDefinition(
         "type": "function",
         "function": {
             "name": "get_sales_by_payment_method",
-            "description": (
-                "Run the sales breakdown by payment method. Use when the user asks for "
-                "sales details by payment method, cash, card, bank transfer, or debts, "
-                "without requesting a specific product. Never generate SQL or use IDs."
-            ),
+            "description": "Sales breakdown by payment method and debts.",
             "parameters": {
                 "type": "object",
                 "properties": {
-                    "date_from": {"type": "string", "description": "Start date (YYYY-MM-DD)."},
-                    "date_to": {"type": "string", "description": "End date (YYYY-MM-DD)."},
-                    "salesperson_name": {"type": "string", "description": "Exact salesperson name."},
+                    "date_from": {"type": "string", "description": "YYYY-MM-DD"},
+                    "date_to": {"type": "string", "description": "YYYY-MM-DD"},
+                    "salesperson_name": {"type": "string", "description": "Salesperson"},
                 },
                 "required": [],
                 "additionalProperties": False,

@@ -9,8 +9,8 @@ from app.core.arabic import (
     normalize_arabic_numbers,
     normalize_name,
 )
-from app.core.base import ToolDefinition
-from app.core.registry import discover_tools, get_tool
+from app.core.base import DomainDefinition, ToolDefinition
+from app.core.registry import discover_domains, get_tool
 from app.domains.sales.matching import get_latest_sales_year
 from app.llm import call_tool_llm
 
@@ -53,17 +53,29 @@ TEXTUAL_FILTERS = frozenset(
 )
 
 
-def select_tool(user_message: str, default_tool: str = "get_sales_report") -> ToolDefinition:
-    """Pick the best matching tool from all auto-discovered domains."""
+def select_domain(user_message: str, default_domain: str = "sales") -> DomainDefinition:
+    """Stage 1: pick the best matching business domain from discovered manifests."""
     norm_message = normalize_name(user_message)
-    candidates = sorted(
-        discover_tools().values(),
-        key=lambda t: t.priority,
-        reverse=True,
-    )
+    domains = sorted(discover_domains().values(), key=lambda d: d.priority, reverse=True)
+    for domain in domains:
+        if domain.keywords and any(normalize_name(k) in norm_message for k in domain.keywords):
+            return domain
+    all_domains = discover_domains()
+    if default_domain in all_domains:
+        return all_domains[default_domain]
+    return domains[0]
+
+
+def select_tool(user_message: str, default_tool: str = "get_sales_report") -> ToolDefinition:
+    """Stage 2: pick the best matching tool within the selected domain."""
+    domain = select_domain(user_message)
+    norm_message = normalize_name(user_message)
+    candidates = sorted(domain.tools, key=lambda t: t.priority, reverse=True)
     for tool in candidates:
         if tool.keywords and any(normalize_name(k) in norm_message for k in tool.keywords):
             return tool
+    if domain.default_tool:
+        return get_tool(domain.default_tool)
     return get_tool(default_tool)
 
 

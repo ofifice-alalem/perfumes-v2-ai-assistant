@@ -84,20 +84,17 @@ TOOL = ToolDefinition(
         "type": "function",
         "function": {
             "name": "get_sales_report",
-            "description": (
-                "Run the general sales report. Use for total sales, invoice count, "
-                "paid amount, due amount, and average invoice. Never generate SQL or use IDs."
-            ),
+            "description": "General sales summary (totals, count, paid, due, average).",
             "parameters": {
                 "type": "object",
                 "properties": {
-                    "date_from": {"type": "string", "description": "Start date (YYYY-MM-DD)."},
-                    "date_to": {"type": "string", "description": "End date (YYYY-MM-DD)."},
-                    "salesperson_name": {"type": "string", "description": "Exact salesperson name."},
-                    "customer_name": {"type": "string", "description": "Exact customer name."},
-                    "payment_method_name": {"type": "string", "description": "Payment method name."},
-                    "category_name": {"type": "string", "description": "Category name."},
-                    "product_names": {"type": "string", "description": "Comma-separated product names."},
+                    "date_from": {"type": "string", "description": "YYYY-MM-DD"},
+                    "date_to": {"type": "string", "description": "YYYY-MM-DD"},
+                    "salesperson_name": {"type": "string", "description": "Salesperson"},
+                    "customer_name": {"type": "string", "description": "Customer"},
+                    "payment_method_name": {"type": "string", "description": "Payment method"},
+                    "category_name": {"type": "string", "description": "Category"},
+                    "product_names": {"type": "string", "description": "Product names"},
                 },
                 "required": [],
                 "additionalProperties": False,
