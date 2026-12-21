@@ -282,6 +282,29 @@
       background: var(--magenta-tint);
     }
 
+    .outline-btn.active {
+      border-color: var(--cyan);
+      color: var(--cyan);
+      background: var(--cyan-tint);
+    }
+
+    .speak-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-subtle);
+      font-size: 12px;
+      padding: 1px 6px;
+      cursor: pointer;
+      line-height: 1.4;
+      transition: color 140ms ease, border-color 140ms ease, background-color 140ms ease;
+    }
+
+    .speak-btn:hover {
+      color: var(--cyan);
+      border-color: var(--cyan-border);
+      background: var(--cyan-tint);
+    }
+
     /* ================= Main Chat Area ================= */
     .chat-shell {
       flex: 1;
@@ -1008,6 +1031,9 @@
           <span class="status-dot" id="statusDot"></span>
           <span id="modelLabel">CONNECTING...</span>
         </span>
+        <button class="outline-btn" id="ttsBtn" type="button" aria-label="تفعيل أو إيقاف القراءة الصوتية">
+          الصوت: إيقاف
+        </button>
         <button class="outline-btn" id="clearBtn" type="button">مسح</button>
         <button class="outline-btn" id="themeBtn" type="button" aria-label="تبديل المظهر">
           الوضع الداكن
@@ -1095,6 +1121,7 @@
     const micBtn = document.getElementById("micBtn");
     const voiceStatus = document.getElementById("voiceStatus");
     const themeBtn = document.getElementById("themeBtn");
+    const ttsBtn = document.getElementById("ttsBtn");
     const clearBtn = document.getElementById("clearBtn");
     const modelLabel = document.getElementById("modelLabel");
     const statusDot = document.getElementById("statusDot");
@@ -1151,8 +1178,147 @@
       });
     });
 
+    // ================= Intent-Aware Audio Waiting Prompts =================
+    const ACK_CLIPS = {
+      general: {
+        url: "/static/audio/ack_general.mp3",
+        text: "لحظة واحدة، أجلب لك البيانات.",
+      },
+      seller: {
+        url: "/static/audio/ack_seller.mp3",
+        text: "حسناً، سأقوم بجلب إجمالي المبيعات للبائع.",
+      },
+      customer: {
+        url: "/static/audio/ack_customer.mp3",
+        text: "حسناً، سأقوم بجلب مبيعات العميل.",
+      },
+      product: {
+        url: "/static/audio/ack_product.mp3",
+        text: "حسناً، سأقوم بجلب مبيعات المنتج.",
+      },
+      payment: {
+        url: "/static/audio/ack_payment.mp3",
+        text: "حسناً، سأقوم بجلب تفصيل وسائل الدفع.",
+      },
+      today: {
+        url: "/static/audio/ack_today.mp3",
+        text: "حسناً، سأقوم بجلب مبيعات اليوم.",
+      },
+      yesterday: {
+        url: "/static/audio/ack_yesterday.mp3",
+        text: "حسناً، سأقوم بجلب مبيعات أمس.",
+      },
+      month: {
+        url: "/static/audio/ack_month.mp3",
+        text: "حسناً، سأقوم بجلب مبيعات الشهر المطلوب.",
+      },
+    };
+
+    const synth = window.speechSynthesis || null;
+    const ackPlayers = {};
+    Object.entries(ACK_CLIPS).forEach(([key, clip]) => {
+      const audio = new Audio(clip.url);
+      audio.preload = "auto";
+      ackPlayers[key] = audio;
+    });
+    let currentAckAudio = null;
+    let ttsEnabled = localStorage.getItem("perfumes_ai_tts") === "on";
+
+    function pickAckKey(message) {
+      const m = (message || "").trim();
+      if (/(المنتجات|منتجات|المنتج|منتج|عطر|الصنف|صنف)/.test(m)) return "product";
+      if (/(البائع|بائع|الكاشير|كاشير|للبائع|للبيع)/.test(m)) return "seller";
+      if (/(العميل|عميل|الزبون|زبون|للعميل|للزبون)/.test(m)) return "customer";
+      if (/(وسائل الدفع|طرق الدفع|وسيلة الدفع|تفصيل|ديون|آجل|اجل)/.test(m)) return "payment";
+      if (/(اليوم)/.test(m)) return "today";
+      if (/(أمس|امس|البارحه|البارح)/.test(m)) return "yesterday";
+      if (/(لشهر|شهر|يناير|فبراير|مارس|ابريل|أبريل|مايو|يونيو|يوليو|اغسطس|أغسطس|سبتمبر|اكتوبر|أكتوبر|نوفمبر|ديسمبر)/.test(m)) return "month";
+      return "general";
+    }
+
+    function updateTtsBtn() {
+      ttsBtn.textContent = ttsEnabled ? "الصوت: تشغيل" : "الصوت: إيقاف";
+      ttsBtn.classList.toggle("active", ttsEnabled);
+    }
+    updateTtsBtn();
+
+    function stopSpeaking() {
+      if (currentAckAudio) {
+        try {
+          currentAckAudio.pause();
+          currentAckAudio.currentTime = 0;
+        } catch { }
+      }
+      if (synth) {
+        try { synth.cancel(); } catch { }
+      }
+    }
+
+    function speakAck(key = "general") {
+      if (!ttsEnabled) return;
+      stopSpeaking();
+      const player = ackPlayers[key] || ackPlayers.general;
+      currentAckAudio = player;
+      try {
+        player.currentTime = 0;
+        const p = player.play();
+        if (p && typeof p.catch === "function") {
+          p.catch(() => {
+            showVoiceStatus("المتصفح منع التشغيل التلقائي — اضغط زر الصوت مجدداً.", 3500);
+          });
+        }
+      } catch { }
+    }
+
+    function pickArabicVoice() {
+      if (!synth) return null;
+      const voices = synth.getVoices() || [];
+      return (
+        voices.find((v) => v.lang && v.lang.toLowerCase() === "ar-ly") ||
+        voices.find((v) => v.lang && v.lang.toLowerCase().startsWith("ar-sa")) ||
+        voices.find((v) => v.lang && v.lang.toLowerCase().startsWith("ar-eg")) ||
+        voices.find((v) => v.lang && v.lang.toLowerCase().startsWith("ar")) ||
+        null
+      );
+    }
+
+    function speakText(text) {
+      if (!synth || !text) return;
+      stopSpeaking();
+      try {
+        synth.resume();
+        const utter = new SpeechSynthesisUtterance(text);
+        const voice = pickArabicVoice();
+        if (voice) {
+          utter.voice = voice;
+          utter.lang = voice.lang;
+        } else {
+          utter.lang = "ar-SA";
+        }
+        utter.rate = 1.0;
+        synth.speak(utter);
+      } catch { }
+    }
+
+    function buildSpokenAnswer(text) {
+      return (text || "").replace(/[•·→«»]/g, " ").replace(/\n+/g, "، ").trim();
+    }
+
+    ttsBtn.addEventListener("click", () => {
+      ttsEnabled = !ttsEnabled;
+      localStorage.setItem("perfumes_ai_tts", ttsEnabled ? "on" : "off");
+      updateTtsBtn();
+      if (ttsEnabled) {
+        // Play once on direct user click to unlock audio on mobile & desktop browsers.
+        speakAck();
+      } else {
+        stopSpeaking();
+      }
+    });
+
     // Clear conversation
     clearBtn.addEventListener("click", () => {
+      stopSpeaking();
       chatContainer.querySelectorAll(".message").forEach((el) => el.remove());
       hero.style.display = "";
       promptInput.focus();
@@ -1522,6 +1688,18 @@
         meta.appendChild(elapsed);
       }
 
+      if (type === "assistant" && synth) {
+        const speakBtn = document.createElement("button");
+        speakBtn.type = "button";
+        speakBtn.className = "speak-btn";
+        speakBtn.title = "استمع للرد";
+        speakBtn.setAttribute("aria-label", "استمع للرد");
+        speakBtn.textContent = "🔊";
+        const spokenText = buildSpokenAnswer(text, reportData);
+        speakBtn.addEventListener("click", () => speakText(spokenText));
+        meta.appendChild(speakBtn);
+      }
+
       const body = document.createElement("div");
       body.className = "message-body";
 
@@ -1538,7 +1716,7 @@
       return article;
     }
 
-    function appendLoading() {
+    function appendLoading(ackText) {
       hero.style.display = "none";
       const article = document.createElement("article");
       article.className = "message assistant";
@@ -1556,13 +1734,27 @@
       body.innerHTML = `
         <div class="thinking-bar">
           <span class="pulse-square"></span>
-          <span>جاري تحليل السؤال واستخراج البيانات...</span>
+          <span class="typing-ack"></span>
         </div>
       `;
 
       article.append(meta, body);
       chatContainer.appendChild(article);
       chatShell.scrollTop = chatShell.scrollHeight;
+
+      // Typewriter animation matching the exact spoken prompt
+      const target = body.querySelector(".typing-ack");
+      const textToType = ackText || ACK_CLIPS.general.text;
+      let idx = 0;
+      const timer = setInterval(() => {
+        if (!article.isConnected || idx >= textToType.length) {
+          clearInterval(timer);
+          return;
+        }
+        target.textContent += textToType[idx];
+        idx += 1;
+      }, 42);
+
       return article;
     }
 
@@ -1576,8 +1768,10 @@
       promptInput.disabled = true;
       sendBtn.disabled = true;
 
+      const ackKey = pickAckKey(message);
       appendMessage("user", "YOU", message);
-      const loadingEl = appendLoading();
+      const loadingEl = appendLoading(ACK_CLIPS[ackKey].text);
+      speakAck(ackKey);
       const start = performance.now();
 
       try {

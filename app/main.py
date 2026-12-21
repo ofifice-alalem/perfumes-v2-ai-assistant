@@ -20,6 +20,19 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 INDEX_FILE = BASE_DIR / "app" / "static" / "index.html"
+AUDIO_DIR = BASE_DIR / "app" / "static" / "audio"
+ALLOWED_ACK_CLIPS = frozenset(
+    {
+        "ack_general.mp3",
+        "ack_seller.mp3",
+        "ack_customer.mp3",
+        "ack_product.mp3",
+        "ack_payment.mp3",
+        "ack_today.mp3",
+        "ack_yesterday.mp3",
+        "ack_month.mp3",
+    }
+)
 
 app = FastAPI(
     title="Perfumes V2 Sales AI Assistant",
@@ -41,6 +54,16 @@ class ChatResponse(BaseModel):
 @app.get("/")
 async def home():
     return FileResponse(INDEX_FILE)
+
+
+@app.get("/static/audio/{filename}")
+async def ack_audio_clip(filename: str):
+    if filename not in ALLOWED_ACK_CLIPS:
+        raise HTTPException(status_code=404, detail="Audio clip not found.")
+    path = AUDIO_DIR / filename
+    if not path.is_file():
+        raise HTTPException(status_code=404, detail="Audio clip missing.")
+    return FileResponse(path, media_type="audio/mpeg")
 
 
 @app.get("/health")
