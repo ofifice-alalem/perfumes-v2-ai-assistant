@@ -30,6 +30,7 @@ app = FastAPI(
 
 class ChatRequest(BaseModel):
     message: str = Field(min_length=1, max_length=2000)
+    session_id: str = Field(default="default", max_length=100)
 
 
 class ChatResponse(BaseModel):
@@ -59,7 +60,7 @@ async def tools_endpoint():
 @app.post("/chat", response_model=ChatResponse)
 async def chat_endpoint(request: ChatRequest):
     try:
-        answer, data = await run_in_threadpool(chat_with_data, request.message)
+        answer, data = await run_in_threadpool(chat_with_data, request.message, request.session_id)
         return ChatResponse(answer=answer, data=data)
 
     except ClarificationNeeded as prompt:

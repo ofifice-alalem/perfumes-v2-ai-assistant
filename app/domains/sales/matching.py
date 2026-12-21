@@ -21,7 +21,7 @@ def get_latest_sales_year() -> int | None:
 
 def extract_product_name(message: str) -> str | None:
     pattern = (
-        r"(?:المنتج|منتج)\s+(.+?)"
+        r"(?:المنتجات|منتجات|المنتج|منتج)\s+(.+?)"
         r"(?=\s+(?:من|إلى|الى|حتى)\s+(?:شهر|تاريخ)"
         r"|\s+بين\s+(?:شهري|شهرين|شهر|تاريخ)"
         r"|\s+(?:لشهر|في\s+شهر|شهر|خلال|لسنة|في\s+سنة|سنة)\b"
@@ -29,6 +29,10 @@ def extract_product_name(message: str) -> str | None:
     )
     match = re.search(pattern, message, re.IGNORECASE)
     return match.group(1).strip() if match else None
+
+
+def _compact_name(value: str) -> str:
+    return normalize_name(value).replace(" ", "")
 
 
 def match_product_name(user_name: str) -> dict:
@@ -41,25 +45,34 @@ def match_product_name(user_name: str) -> dict:
         return {"status": "not_found"}
 
     query = normalize_name(user_name)
+    query_compact = _compact_name(user_name)
     normalized_products = {normalize_name(name): name for name in products}
+    compact_products = {_compact_name(name): name for name in products}
 
     if query in normalized_products:
         return {"status": "matched", "name": normalized_products[query], "score": 100}
 
-    partial_matches = [name for name in products if query in normalize_name(name)]
+    # Exact match ignoring spaces (e.g. "اريا بورا" == "اريابورا", "لاكوستوايت" == "لاكوست وايت").
+    if query_compact in compact_products:
+        return {"status": "matched", "name": compact_products[query_compact], "score": 100}
+
+    partial_matches = [
+        name for name in products
+        if query in normalize_name(name) or query_compact in _compact_name(name)
+    ]
     if len(partial_matches) == 1:
         return {"status": "matched", "name": partial_matches[0], "score": 100}
 
     scores = [
-        (name, SequenceMatcher(None, query, normalize_name(name)).ratio() * 100)
+        (name, SequenceMatcher(None, query_compact, _compact_name(name)).ratio() * 100)
         for name in products
     ]
     scores.sort(key=lambda item: item[1], reverse=True)
     best_name, best_score = scores[0]
 
-    if best_score >= 90:
+    if best_score >= 88:
         return {"status": "matched", "name": best_name, "score": round(best_score, 1)}
-    if best_score >= 75:
+    if best_score >= 72:
         return {"status": "confirmation", "name": best_name, "score": round(best_score, 1)}
 
     return {
@@ -98,7 +111,10 @@ def resolve_product_name(arguments: dict, user_message: str) -> dict:
     if result["status"] == "matched":
         arguments["product_names"] = result["name"]
         return arguments
-    raise ClarificationNeeded(_clarification_message(original_name, result))
+    raise ClarificationNeeded(
+        _clarification_message(original_name, result),
+        suggested_name=result.get("name") if result["status"] == "confirmation" else None,
+    )
 
 
 def resolve_product_id(arguments: dict, user_message: str) -> dict:
@@ -109,7 +125,10 @@ def resolve_product_id(arguments: dict, user_message: str) -> dict:
 
     result = match_product_name(original_name)
     if result["status"] != "matched":
-        raise ClarificationNeeded(_clarification_message(original_name, result))
+        raise ClarificationNeeded(
+            _clarification_message(original_name, result),
+            suggested_name=result.get("name") if result["status"] == "confirmation" else None,
+        )
 
     rows = execute_query(
         "SELECT id, name FROM products WHERE name = %s LIMIT 1",

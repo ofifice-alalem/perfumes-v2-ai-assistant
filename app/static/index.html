@@ -844,8 +844,15 @@
     }
 
     @keyframes micPulse {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.55; }
+
+      0%,
+      100% {
+        opacity: 1;
+      }
+
+      50% {
+        opacity: 0.55;
+      }
     }
 
     .voice-status {
@@ -1069,6 +1076,14 @@
   <script>
     const API_URL = "/chat";
     const HEALTH_URL = "/health";
+    const SESSION_ID = (() => {
+      let id = sessionStorage.getItem("perfumes_ai_session");
+      if (!id) {
+        id = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()));
+        sessionStorage.setItem("perfumes_ai_session", id);
+      }
+      return id;
+    })();
 
     const htmlEl = document.documentElement;
     const chatShell = document.getElementById("chatShell");
@@ -1331,7 +1346,10 @@
 
       if (tool === "get_sales_by_payment_method") {
         if (!Array.isArray(result) || result.length === 0) return null;
-        title.textContent = `تفصيل مبيعات ${subject} حسب وسيلة الدفع`;
+        title.textContent =
+          subject === "المبيعات"
+            ? "تفصيل المبيعات حسب وسيلة الدفع"
+            : `تفصيل مبيعات ${subject} حسب وسيلة الدفع`;
         card.appendChild(head);
 
         const total = result.reduce((sum, r) => sum + Number(r.amount || 0), 0);
@@ -1511,7 +1529,7 @@
         const res = await fetch(API_URL, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ message }),
+          body: JSON.stringify({ message, session_id: SESSION_ID }),
         });
 
         const elapsed = (performance.now() - start) / 1000;

@@ -67,6 +67,6 @@ TOOL = ToolDefinition(
     allowed_params=frozenset({"date_from", "date_to", "product_name"}),
     handler=_run,
     formatter=_format,
-    keywords=("المنتج", "منتج"),
+    keywords=("المنتجات", "منتجات", "المنتج", "منتج"),
     priority=20,
 )

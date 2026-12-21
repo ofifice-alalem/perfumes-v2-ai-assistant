@@ -5,6 +5,10 @@ from typing import Any, Callable
 class ClarificationNeeded(Exception):
     """Raised when the assistant should ask the user for clarification (HTTP 200)."""
 
+    def __init__(self, message: str, suggested_name: str | None = None):
+        super().__init__(message)
+        self.suggested_name = suggested_name
+
 
 @dataclass(frozen=True)
 class ToolDefinition:

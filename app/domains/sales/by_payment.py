@@ -29,8 +29,13 @@ def _format(rows: list[dict], filters: dict) -> str:
 
     subject = get_report_subject(filters)
     period = get_report_period(filters)
+    heading = (
+        f"إليك تفصيل المبيعات حسب وسيلة الدفع{period}:"
+        if subject == "المبيعات"
+        else f"إليك تفصيل مبيعات {subject} حسب وسيلة الدفع{period}:"
+    )
 
-    lines = [f"إليك تفصيل مبيعات {subject} حسب وسيلة الدفع{period}:", ""]
+    lines = [heading, ""]
     total = 0
     for row in rows:
         amount = row["amount"]

@@ -9,7 +9,7 @@ from app.core.arabic import (
     normalize_arabic_numbers,
     normalize_name,
 )
-from app.core.base import DomainDefinition, ToolDefinition
+from app.core.base import ClarificationNeeded, DomainDefinition, ToolDefinition
 from app.core.registry import discover_domains, get_tool
 from app.domains.sales.matching import get_latest_sales_year
 from app.llm import call_tool_llm
@@ -40,6 +40,12 @@ GREETING_REPLY = (
     "- تفصيل المبيعات حسب وسيلة الدفع أو الديون\n"
     "- مبيعات منتج محدد (مثلاً: مبيعات المنتج عود ملكي لشهر 5)"
 )
+
+YES_WORDS = frozenset({"نعم", "اي", "ايوة", "ايوه", "ايه", "صح", "تمام", "موافق", "yes", "ok"})
+NO_WORDS = frozenset({"لا", "غلط", "الغاء", "إلغاء", "no", "cancel"})
+
+# Lightweight in-memory pending confirmations per browser session.
+_PENDING_CONFIRMATIONS: dict[str, dict] = {}
 
 TEXTUAL_FILTERS = frozenset(
     {
@@ -145,8 +151,53 @@ def is_greeting(user_message: str) -> bool:
     return cleaned in {normalize_name(g) for g in GREETING_WORDS}
 
 
-def chat_with_data(user_message: str) -> tuple[str, dict | None]:
+def _is_affirmative(message: str) -> bool:
+    return normalize_name(message).strip("!.؟?,، ") in {normalize_name(w) for w in YES_WORDS}
+
+
+def _is_negative(message: str) -> bool:
+    return normalize_name(message).strip("!.؟?,، ") in {normalize_name(w) for w in NO_WORDS}
+
+
+def _execute_tool(tool: ToolDefinition, arguments: dict, user_message: str) -> tuple[str, dict]:
+    logger.info("Executing %s | args=%s", tool.name, json.dumps(arguments, ensure_ascii=False))
+    db_start = time.perf_counter()
+    result = tool.handler(arguments, user_message)
+    logger.info("DB query done in %.3fs", time.perf_counter() - db_start)
+    return (
+        tool.formatter(result, arguments),
+        {
+            "tool": tool.name,
+            "domain": tool.domain,
+            "filters": arguments,
+            "result": result,
+        },
+    )
+
+
+def chat_with_data(user_message: str, session_id: str = "default") -> tuple[str, dict | None]:
     total_start = time.perf_counter()
+
+    # Handle pending product confirmation ("نعم" / "لا") instantly with zero LLM call.
+    pending = _PENDING_CONFIRMATIONS.get(session_id)
+    if pending:
+        if _is_affirmative(user_message):
+            _PENDING_CONFIRMATIONS.pop(session_id, None)
+            tool = pending["tool"]
+            args = dict(pending["arguments"])
+            suggested = pending["suggested_name"]
+            if "product_name" in tool.allowed_params:
+                args["product_name"] = suggested
+            else:
+                args["product_names"] = suggested
+            answer, report = _execute_tool(tool, args, pending["original_message"])
+            logger.info("Confirmed pending product '%s' in %.2fs", suggested, time.perf_counter() - total_start)
+            return answer, report
+        if _is_negative(user_message):
+            _PENDING_CONFIRMATIONS.pop(session_id, None)
+            return "تم الإلغاء. يرجى كتابة اسم المنتج الصحيح.", None
+        # Any other message starts a fresh turn.
+        _PENDING_CONFIRMATIONS.pop(session_id, None)
 
     if is_greeting(user_message):
         logger.info("Handled greeting directly (no LLM call)")
@@ -175,21 +226,20 @@ def chat_with_data(user_message: str) -> tuple[str, dict | None]:
 
         tool = allowed_tools[tool_name]
         arguments = prepare_arguments(fn.get("arguments", {}), tool, user_message)
-        logger.info("Executing %s | args=%s", tool.name, json.dumps(arguments, ensure_ascii=False))
+        try:
+            answer, report = _execute_tool(tool, arguments, user_message)
+        except ClarificationNeeded as prompt:
+            if prompt.suggested_name:
+                _PENDING_CONFIRMATIONS[session_id] = {
+                    "tool": tool,
+                    "arguments": arguments,
+                    "suggested_name": prompt.suggested_name,
+                    "original_message": user_message,
+                }
+            raise
 
-        db_start = time.perf_counter()
-        result = tool.handler(arguments, user_message)
-        logger.info("DB query done in %.3fs", time.perf_counter() - db_start)
-
-        answers.append(tool.formatter(result, arguments))
-        reports.append(
-            {
-                "tool": tool.name,
-                "domain": tool.domain,
-                "filters": arguments,
-                "result": result,
-            }
-        )
+        answers.append(answer)
+        reports.append(report)
 
     logger.info("Total request time: %.2fs", time.perf_counter() - total_start)
     payload = reports[0] if len(reports) == 1 else {"reports": reports}

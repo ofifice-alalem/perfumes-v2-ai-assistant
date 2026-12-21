@@ -67,6 +67,7 @@ class TestCoreAndSalesDomain(unittest.TestCase):
         self.assertEqual(extract_product_name("مبيعات المنتج مسك أبيض لشهر 5"), "مسك أبيض")
         self.assertEqual(extract_product_name("مبيعات المنتج اريابورا بين شهري 8 و 10"), "اريابورا")
         self.assertEqual(extract_product_name("مبيعات المنتج اريابورا خلال شهر 8"), "اريابورا")
+        self.assertEqual(extract_product_name("اريد مبيعات المنتجات اريا بورا بين شهرين 8 و 12"), "اريا بورا")
 
     def test_extract_explicit_year(self):
         self.assertEqual(extract_explicit_year("مبيعات سنة ٢٠٢٤"), 2024)
