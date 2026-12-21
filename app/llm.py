@@ -35,8 +35,9 @@ def call_tool_llm(
         "tool_choice": "required",
         "stream": False,
         "think": False,
+        "keep_alive": -1,
         "options": {
-            "num_ctx": 2048,
+            "num_ctx": 1024,
             "num_predict": 96,
             "temperature": 0,
         },

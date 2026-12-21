@@ -83,10 +83,10 @@ class TestCoreAndSalesDomain(unittest.TestCase):
         self.assertEqual(extract_explicit_year("مبيعات سنة ٢٠٢٤"), 2024)
         self.assertIsNone(extract_explicit_year("مبيعات شهر 5"))
 
-    def test_validate_arguments_rejects_bad_date(self):
+    def test_validate_arguments_drops_bad_date(self):
         tool = get_tool("get_sales_report")
-        with self.assertRaises(ValueError):
-            validate_arguments({"date_from": "2025-13-40"}, tool)
+        cleaned = validate_arguments({"date_from": "2025-13-40", "salesperson_name": "سليم"}, tool)
+        self.assertEqual(cleaned, {"salesperson_name": "سليم"})
 
     def test_greeting_detection(self):
         self.assertTrue(is_greeting("مرحبا"))

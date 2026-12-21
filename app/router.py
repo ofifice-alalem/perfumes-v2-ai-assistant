@@ -97,11 +97,13 @@ def validate_arguments(arguments, tool: ToolDefinition) -> dict:
             continue
         if key in {"date_from", "date_to"}:
             if not isinstance(value, str) or len(value) != 10:
-                raise ValueError(f"Invalid date for {key}.")
+                logger.warning("Dropping malformed date from LLM: %s=%r", key, value)
+                continue
             try:
                 date.fromisoformat(value)
-            except ValueError as error:
-                raise ValueError(f"Invalid date for {key}.") from error
+            except ValueError:
+                logger.warning("Dropping invalid date from LLM: %s=%r", key, value)
+                continue
             cleaned[key] = value
         else:
             if not isinstance(value, str) or not value.strip():
@@ -136,11 +138,19 @@ def prepare_arguments(raw_args: dict, tool: ToolDefinition, user_message: str) -
     arguments = validate_arguments(raw_args, tool)
     arguments = remove_unrequested_filters(arguments, user_message)
 
-    # Prefer LLM-extracted dates; use deterministic extractor only when LLM omits them.
-    if not arguments.get("date_from") and not arguments.get("date_to"):
-        extracted_dates = extract_date_range(user_message, latest_year_fn=get_latest_sales_year)
-        if extracted_dates:
-            arguments.update(extracted_dates)
+    # Guard against 4B date hallucinations when user gives explicit month/range.
+    extracted_dates = extract_date_range(user_message, latest_year_fn=get_latest_sales_year)
+    if extracted_dates:
+        if (
+            arguments.get("date_from") != extracted_dates["date_from"]
+            or arguments.get("date_to") != extracted_dates["date_to"]
+        ):
+            logger.info(
+                "Date guard corrected LLM dates %s -> %s",
+                {k: arguments.get(k) for k in ("date_from", "date_to")},
+                extracted_dates,
+            )
+        arguments.update(extracted_dates)
     else:
         arguments = apply_default_year(arguments, user_message, get_latest_sales_year)
 

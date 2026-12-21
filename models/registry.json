@@ -4,7 +4,7 @@
       "name": "qwen3-4b:latest",
       "gguf": "models/gguf/Qwen3-4B-Q4_K_M.gguf",
       "modelfile": "models/modelfiles/qwen3-4b.Modelfile",
-      "context_length": 4096,
+      "context_length": 1024,
       "description": "Qwen3 4B Q4_K_M local model for Perfumes_v2 sales assistant"
     }
   ]

@@ -1158,10 +1158,11 @@
       promptInput.focus();
     });
 
-    // ================= Web Speech API (Arabic Voice Input) =================
+    // ================= Web Speech API (Arabic Toggle Voice Input) =================
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     let recognition = null;
     let isListening = false;
+    let userStoppedMic = true;
     let voiceBaseText = "";
     let statusTimer = null;
 
@@ -1188,35 +1189,55 @@
       micBtn.classList.toggle("recording", active);
       micBtn.setAttribute("aria-label", active ? "إيقاف التسجيل" : "التحدث بالصوت");
       if (active) {
-        showVoiceStatus("● جاري الاستماع... تحدث الآن باللغة العربية");
+        showVoiceStatus("● جاري الاستماع... اضغط على الميكروفون للإيقاف");
       } else {
         hideVoiceStatus();
       }
     }
 
+    function stopVoiceCapture() {
+      userStoppedMic = true;
+      if (recognition && isListening) {
+        try { recognition.stop(); } catch {}
+      }
+      setListeningUI(false);
+    }
+
     if (SpeechRecognition) {
       recognition = new SpeechRecognition();
       recognition.lang = "ar-LY";
-      recognition.continuous = false;
+      recognition.continuous = true;
       recognition.interimResults = true;
 
       recognition.addEventListener("start", () => {
-        voiceBaseText = promptInput.value.trim();
         setListeningUI(true);
       });
 
       recognition.addEventListener("result", (event) => {
-        let transcript = "";
+        let finalText = "";
+        let interimText = "";
         for (let i = 0; i < event.results.length; i++) {
-          transcript += event.results[i][0].transcript;
+          const piece = event.results[i][0].transcript;
+          if (event.results[i].isFinal) {
+            finalText += piece + " ";
+          } else {
+            interimText += piece;
+          }
         }
-        const combined = [voiceBaseText, transcript.trim()].filter(Boolean).join(" ");
+        const combined = [voiceBaseText, finalText.trim(), interimText.trim()]
+          .filter(Boolean)
+          .join(" ");
         promptInput.value = combined;
         promptInput.style.height = "auto";
         promptInput.style.height = Math.min(promptInput.scrollHeight, 140) + "px";
       });
 
       recognition.addEventListener("error", (event) => {
+        if (event.error === "no-speech" && !userStoppedMic) {
+          // Keep listening on short silences; user explicitly stops with the mic button.
+          return;
+        }
+        userStoppedMic = true;
         setListeningUI(false);
         const errMap = {
           "not-allowed": "يرجى السماح بصلاحية الميكروفون في المتصفح (يتطلب HTTPS أو localhost).",
@@ -1228,20 +1249,35 @@
       });
 
       recognition.addEventListener("end", () => {
+        if (!userStoppedMic) {
+          // Browser ended session after a pause; preserve text and keep listening.
+          voiceBaseText = promptInput.value.trim();
+          try {
+            recognition.start();
+            return;
+          } catch {}
+        }
         setListeningUI(false);
         promptInput.focus();
       });
 
       micBtn.addEventListener("click", () => {
-        if (isListening) {
-          recognition.stop();
+        if (!userStoppedMic) {
+          stopVoiceCapture();
         } else {
+          voiceBaseText = promptInput.value.trim();
+          userStoppedMic = false;
           try {
             recognition.start();
           } catch {
+            userStoppedMic = true;
             showVoiceStatus("تعذر بدء التسجيل، حاول مجدداً.", 3000);
           }
         }
+      });
+
+      chatForm.addEventListener("submit", () => {
+        if (!userStoppedMic) stopVoiceCapture();
       });
     } else {
       micBtn.addEventListener("click", () => {

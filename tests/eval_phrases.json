@@ -1,0 +1,47 @@
+[
+  {
+    "id": "lacoste_between_5_and_12_digits",
+    "prompt": "اريد مبيعات المنتج لكوست وايت بين شهرين 5 و 12",
+    "expected_tool": "get_product_sales_report",
+    "expected_args": {
+      "date_from": "2026-05-01",
+      "date_to": "2026-12-31"
+    }
+  },
+  {
+    "id": "lacoste_between_5_and_12_word",
+    "prompt": "المبيعات بين شهرين خمسه و 12 للمنتج لكوست وايت",
+    "expected_tool": "get_product_sales_report",
+    "expected_args": {
+      "date_from": "2026-05-01",
+      "date_to": "2026-12-31"
+    }
+  },
+  {
+    "id": "lacoste_from_5_to_12_bare",
+    "prompt": "اريد مبيعات المنتج لكوست وايت من 5 الى 12",
+    "expected_tool": "get_product_sales_report",
+    "expected_args": {
+      "date_from": "2026-05-01",
+      "date_to": "2026-12-31"
+    }
+  },
+  {
+    "id": "lacoste_from_month_5_to_12",
+    "prompt": "اريد مبيعات المنتج لكوست وايت من شهر 5 الى 12",
+    "expected_tool": "get_product_sales_report",
+    "expected_args": {
+      "date_from": "2026-05-01",
+      "date_to": "2026-12-31"
+    }
+  },
+  {
+    "id": "lacoste_from_month_5_to_month_12",
+    "prompt": "اريد مبيعات المنتج لكوست وايت من شهر 5 الى شهر 12",
+    "expected_tool": "get_product_sales_report",
+    "expected_args": {
+      "date_from": "2026-05-01",
+      "date_to": "2026-12-31"
+    }
+  }
+]
