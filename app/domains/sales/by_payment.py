@@ -56,20 +56,21 @@ TOOL = ToolDefinition(
         "type": "function",
         "function": {
             "name": "get_sales_by_payment_method",
-            "description": "Breakdown comparing ALL payment methods and debts (not for a single payment method filter).",
+            "description": "Breakdown of ALL payment methods, or debts/unpaid credit (ديون/آجل).",
             "parameters": {
                 "type": "object",
                 "properties": {
-                    "date_from": {"type": "string", "description": "YYYY-MM-DD"},
-                    "date_to": {"type": "string", "description": "YYYY-MM-DD"},
-                    "salesperson_name": {"type": "string", "description": "Salesperson"},
+                    "m1": {"type": "integer", "description": "Start month 1-12"},
+                    "m2": {"type": "integer", "description": "End month 1-12"},
+                    "y": {"type": "integer", "description": "Year e.g. 2026"},
+                    "seller": {"type": "string", "description": "Salesperson"},
                 },
                 "required": [],
                 "additionalProperties": False,
             },
         },
     },
-    allowed_params=frozenset({"date_from", "date_to", "salesperson_name"}),
+    allowed_params=frozenset({"date_from", "date_to", "salesperson_name", "m1", "m2", "y", "seller"}),
     handler=_run,
     formatter=_format,
     keywords=(

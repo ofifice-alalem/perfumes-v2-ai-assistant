@@ -35,4 +35,4 @@ def get_report_subject(filters: dict) -> str:
 def get_report_period(filters: dict) -> str:
     if filters.get("date_from") and filters.get("date_to"):
         return f" خلال الفترة من {filters['date_from']} إلى {filters['date_to']}"
-    return ""
+    return " (كل الفترات - بدون فلتر تاريخ)"

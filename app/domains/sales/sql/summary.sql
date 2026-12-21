@@ -50,12 +50,68 @@ search_terms AS (
 )
 
 SELECT
-    COALESCE(SUM(i.total), 0) AS total_sales,
+    COALESCE(
+        SUM(
+            CASE
+                WHEN p.payment_method_name IS NOT NULL THEN (
+                    SELECT COALESCE(SUM(pm2.amount), 0)
+                    FROM payments pm2
+                    INNER JOIN payment_methods pmt2
+                        ON pmt2.id = pm2.payment_method_id
+                    WHERE pm2.invoice_id = i.id
+                      AND pm2.deleted_at IS NULL
+                      AND pmt2.name = p.payment_method_name
+                )
+                ELSE i.total
+            END
+        ),
+        0
+    ) AS total_sales,
     COUNT(*) AS invoices_count,
-    COALESCE(SUM(i.paid_amount), 0) AS total_paid,
-    COALESCE(SUM(i.due_amount), 0) AS total_due,
+    COALESCE(
+        SUM(
+            CASE
+                WHEN p.payment_method_name IS NOT NULL THEN (
+                    SELECT COALESCE(SUM(pm2.amount), 0)
+                    FROM payments pm2
+                    INNER JOIN payment_methods pmt2
+                        ON pmt2.id = pm2.payment_method_id
+                    WHERE pm2.invoice_id = i.id
+                      AND pm2.deleted_at IS NULL
+                      AND pmt2.name = p.payment_method_name
+                )
+                ELSE i.paid_amount
+            END
+        ),
+        0
+    ) AS total_paid,
+    COALESCE(
+        SUM(
+            CASE
+                WHEN p.payment_method_name IS NOT NULL THEN 0
+                ELSE i.due_amount
+            END
+        ),
+        0
+    ) AS total_due,
     ROUND(
-        COALESCE(SUM(i.total), 0) / NULLIF(COUNT(*), 0),
+        COALESCE(
+            SUM(
+                CASE
+                    WHEN p.payment_method_name IS NOT NULL THEN (
+                        SELECT COALESCE(SUM(pm2.amount), 0)
+                        FROM payments pm2
+                        INNER JOIN payment_methods pmt2
+                            ON pmt2.id = pm2.payment_method_id
+                        WHERE pm2.invoice_id = i.id
+                          AND pm2.deleted_at IS NULL
+                          AND pmt2.name = p.payment_method_name
+                    )
+                    ELSE i.total
+                END
+            ),
+            0
+        ) / NULLIF(COUNT(*), 0),
         2
     ) AS average_invoice
 

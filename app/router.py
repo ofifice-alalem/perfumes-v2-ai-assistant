@@ -1,3 +1,4 @@
+import calendar
 import json
 import logging
 import time
@@ -85,6 +86,43 @@ def select_tool(user_message: str, default_tool: str = "get_sales_report") -> To
     return get_tool(default_tool)
 
 
+def _expand_compact_args(arguments: dict, tool: ToolDefinition, user_message: str) -> dict:
+    """Map compact LLM keys (m1, m2, y, seller, customer, ...) to canonical DB filter names."""
+    expanded: dict = {}
+    key_map = {
+        "seller": "salesperson_name",
+        "customer": "customer_name",
+        "payment": "payment_method_name",
+        "category": "category_name",
+        "product": "product_name" if "product_name" in tool.allowed_params else "product_names",
+    }
+
+    m1 = arguments.get("m1")
+    m2 = arguments.get("m2")
+    y = arguments.get("y")
+
+    for key, value in arguments.items():
+        if key in {"m1", "m2", "y"}:
+            continue
+        expanded[key_map.get(key, key)] = value
+
+    if m1 is not None or m2 is not None:
+        start_m = int(m1 if m1 is not None else m2)
+        end_m = int(m2 if m2 is not None else start_m)
+        if 1 <= start_m <= 12 and 1 <= end_m <= 12 and start_m <= end_m:
+            year = int(y) if (y is not None and 2000 <= int(y) <= 2100) else get_latest_sales_year()
+            if year is not None:
+                last_day = calendar.monthrange(year, end_m)[1]
+                expanded["date_from"] = date(year, start_m, 1).isoformat()
+                expanded["date_to"] = date(year, end_m, last_day).isoformat()
+    elif y is not None and 2000 <= int(y) <= 2100:
+        year = int(y)
+        expanded.setdefault("date_from", date(year, 1, 1).isoformat())
+        expanded.setdefault("date_to", date(year, 12, 31).isoformat())
+
+    return expanded
+
+
 def validate_arguments(arguments, tool: ToolDefinition) -> dict:
     if not isinstance(arguments, dict):
         raise ValueError("Invalid tool arguments.")
@@ -95,7 +133,14 @@ def validate_arguments(arguments, tool: ToolDefinition) -> dict:
     for key, value in arguments.items():
         if value is None or value == "":
             continue
-        if key in {"date_from", "date_to"}:
+        if key in {"m1", "m2", "y"}:
+            try:
+                num = int(value)
+            except (TypeError, ValueError):
+                logger.warning("Dropping invalid integer arg: %s=%r", key, value)
+                continue
+            cleaned[key] = num
+        elif key in {"date_from", "date_to"}:
             if not isinstance(value, str) or len(value) != 10:
                 logger.warning("Dropping malformed date from LLM: %s=%r", key, value)
                 continue
@@ -109,7 +154,7 @@ def validate_arguments(arguments, tool: ToolDefinition) -> dict:
             if not isinstance(value, str) or not value.strip():
                 raise ValueError(f"Invalid value for {key}.")
             cleaned[key] = value.strip()
-    return cleaned
+    return _expand_compact_args(cleaned, tool, "")
 
 
 def remove_unrequested_filters(arguments: dict, user_message: str) -> dict:

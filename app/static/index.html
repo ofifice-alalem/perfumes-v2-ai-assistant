@@ -1314,7 +1314,7 @@
       if (filters && filters.date_from && filters.date_to) {
         return `${filters.date_from} → ${filters.date_to}`;
       }
-      return "";
+      return "كل الفترات (بدون فلتر تاريخ)";
     }
 
     function getSubjectLabel(filters) {
@@ -1360,6 +1360,7 @@
       if (period) {
         const p = document.createElement("span");
         p.className = "report-period";
+        p.setAttribute("dir", period.includes("→") ? "ltr" : "rtl");
         p.textContent = period;
         head.appendChild(p);
       }

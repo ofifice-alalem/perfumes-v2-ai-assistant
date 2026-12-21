@@ -37,8 +37,8 @@ def call_tool_llm(
         "think": False,
         "keep_alive": -1,
         "options": {
-            "num_ctx": 1024,
-            "num_predict": 96,
+            "num_ctx": 768,
+            "num_predict": 64,
             "temperature": 0,
         },
     }
