@@ -143,6 +143,33 @@ def resolve_salesperson_name(raw_name: str | None) -> str | None:
     return raw_name
 
 
+def resolve_payment_method_name(raw_name: str | None) -> str | None:
+    """Match a spoken/typed payment method (e.g. 'النقدي' -> 'نقدي') against DB payment_methods."""
+    if not raw_name:
+        return None
+    rows = execute_query("SELECT name FROM payment_methods ORDER BY name")
+    methods = [row["name"] for row in rows if row.get("name")]
+    if not methods:
+        return raw_name
+
+    def _norm(s: str) -> str:
+        return normalize_name(s).replace("ة", "ه")
+
+    def _strip_al(s: str) -> str:
+        words = _norm(s).split()
+        return " ".join(w[2:] if w.startswith("ال") and len(w) > 3 else w for w in words)
+
+    norm_raw = _norm(raw_name)
+    stripped_raw = _strip_al(raw_name)
+    for m in methods:
+        if _norm(m) == norm_raw or _strip_al(m) == stripped_raw:
+            return m
+    for m in methods:
+        if stripped_raw and (stripped_raw in _strip_al(m) or _strip_al(m) in stripped_raw):
+            return m
+    return raw_name
+
+
 def resolve_product_id(arguments: dict, user_message: str) -> dict:
     # Prefer the LLM-extracted product name; fall back to regex only if missing.
     original_name = arguments.get("product_name") or extract_product_name(user_message)

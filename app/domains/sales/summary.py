@@ -9,7 +9,11 @@ from app.core.formatting import (
     serialize_row,
 )
 from app.database import execute_query
-from app.domains.sales.matching import resolve_product_name, resolve_salesperson_name
+from app.domains.sales.matching import (
+    resolve_payment_method_name,
+    resolve_product_name,
+    resolve_salesperson_name,
+)
 
 
 SQL_FILE = Path(__file__).resolve().parent / "sql" / "summary.sql"
@@ -19,6 +23,8 @@ def _run(arguments: dict, user_message: str) -> dict:
     resolve_product_name(arguments, user_message)
     if arguments.get("salesperson_name"):
         arguments["salesperson_name"] = resolve_salesperson_name(arguments["salesperson_name"])
+    if arguments.get("payment_method_name"):
+        arguments["payment_method_name"] = resolve_payment_method_name(arguments["payment_method_name"])
     params = (
         arguments.get("date_from"),
         arguments.get("date_to"),
@@ -42,6 +48,19 @@ def _run(arguments: dict, user_message: str) -> dict:
     return serialize_row(rows[0])
 
 
+def _payment_phrase(method: str | None) -> str:
+    if not method:
+        return ""
+    m = method.strip()
+    if m == "نقدي":
+        return " للتحصيل النقدي"
+    if m == "بطاقة":
+        return " للتحصيل بالبطاقة"
+    if m == "تحويل بنكي":
+        return " للتحصيل بالتحويل البنكي"
+    return f" لوسيلة الدفع {m}"
+
+
 def _format(report: dict, filters: dict) -> str:
     count = report["invoices_count"]
     if count == 0:
@@ -53,9 +72,10 @@ def _format(report: dict, filters: dict) -> str:
     average = report["average_invoice"]
     subject = get_report_subject(filters)
     period = get_report_period(filters)
+    pay_phrase = _payment_phrase(filters.get("payment_method_name"))
 
     lines = [
-        f"إليك ملخص {subject}{period}:",
+        f"إليك ملخص {subject}{pay_phrase}{period}:",
         "",
         f"إجمالي المبيعات: {format_amount(total)}",
         f"عدد الفواتير: {count:,}",

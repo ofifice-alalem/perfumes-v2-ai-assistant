@@ -1343,6 +1343,15 @@
       return box;
     }
 
+    function formatPaymentPhrase(method) {
+      if (!method) return "";
+      const m = method.trim();
+      if (m === "نقدي") return "للتحصيل النقدي";
+      if (m === "بطاقة") return "للتحصيل بالبطاقة";
+      if (m === "تحويل بنكي") return "للتحصيل بالتحويل البنكي";
+      return `لوسيلة الدفع ${m}`;
+    }
+
     function buildVividReport(data) {
       if (!data || !data.tool || !data.result) return null;
       const { tool, filters, result } = data;
@@ -1367,7 +1376,8 @@
 
       if (tool === "get_sales_report") {
         if (!result || !result.invoices_count) return null;
-        title.textContent = `ملخص ${subject}`;
+        const payPhrase = formatPaymentPhrase(filters && filters.payment_method_name);
+        title.textContent = payPhrase ? `ملخص ${subject} ${payPhrase}` : `ملخص ${subject}`;
         card.appendChild(head);
 
         const grid = document.createElement("div");

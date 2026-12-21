@@ -282,6 +282,22 @@ def chat_with_data(user_message: str, session_id: str = "default") -> tuple[str,
 
         tool = allowed_tools[tool_name]
         arguments = prepare_arguments(fn.get("arguments", {}), tool, user_message)
+
+        # Guard: if the user explicitly asked about a seller/cashier ("البائع"/"الكاشير")
+        # and not a product, move misclassified product/product_names into salesperson_name.
+        norm_msg = normalize_name(user_message)
+        has_seller_word = any(w in norm_msg for w in ("البائع", "بائع", "الكاشير", "كاشير"))
+        has_product_word = any(w in norm_msg for w in ("المنتج", "منتج", "المنتجات", "منتجات"))
+        if has_seller_word and not has_product_word:
+            if tool.name == "get_product_sales_report" and "get_sales_report" in allowed_tools:
+                logger.info("Corrected misrouted seller query from get_product_sales_report -> get_sales_report")
+                tool = allowed_tools["get_sales_report"]
+                if arguments.get("product_name") and not arguments.get("salesperson_name"):
+                    arguments["salesperson_name"] = arguments.pop("product_name")
+            elif tool.name == "get_sales_report" and arguments.get("product_names") and not arguments.get("salesperson_name"):
+                logger.info("Moved misclassified product_names -> salesperson_name: %s", arguments["product_names"])
+                arguments["salesperson_name"] = arguments.pop("product_names")
+
         try:
             answer, report = _execute_tool(tool, arguments, user_message)
         except ClarificationNeeded as prompt:
