@@ -145,12 +145,12 @@ def is_greeting(user_message: str) -> bool:
     return cleaned in {normalize_name(g) for g in GREETING_WORDS}
 
 
-def chat(user_message: str) -> str:
+def chat_with_data(user_message: str) -> tuple[str, dict | None]:
     total_start = time.perf_counter()
 
     if is_greeting(user_message):
         logger.info("Handled greeting directly (no LLM call)")
-        return GREETING_REPLY
+        return GREETING_REPLY, None
 
     domain = select_domain(user_message)
     allowed_tools = {t.name: t for t in domain.tools}
@@ -163,9 +163,10 @@ def chat(user_message: str) -> str:
             "تفصيل وسائل الدفع، أو مبيعات منتج محدد."
         )
         logger.info("No tool call returned; replying conversationally")
-        return fallback_text
+        return fallback_text, None
 
     answers = []
+    reports = []
     for tool_call in tool_calls:
         fn = tool_call.get("function", {})
         tool_name = fn.get("name", "")
@@ -181,6 +182,20 @@ def chat(user_message: str) -> str:
         logger.info("DB query done in %.3fs", time.perf_counter() - db_start)
 
         answers.append(tool.formatter(result, arguments))
+        reports.append(
+            {
+                "tool": tool.name,
+                "domain": tool.domain,
+                "filters": arguments,
+                "result": result,
+            }
+        )
 
     logger.info("Total request time: %.2fs", time.perf_counter() - total_start)
-    return "\n\n".join(answers)
+    payload = reports[0] if len(reports) == 1 else {"reports": reports}
+    return "\n\n".join(answers), payload
+
+
+def chat(user_message: str) -> str:
+    answer, _ = chat_with_data(user_message)
+    return answer

@@ -32,33 +32,14 @@ def _format(rows: list[dict], filters: dict) -> str:
     period = get_report_period(filters)
 
     lines = [
-        f"تقرير مبيعات المنتج {product_name}{period}:",
-        "",
-        f"إجمالي مبيعات الفواتير: {format_amount(summary['total_sales'])}",
-        f"عدد الفواتير: {count:,}",
-        f"إجمالي المدفوع: {format_amount(summary['total_paid'])}",
-        f"المتبقي الآجل: {format_amount(summary['total_due'])}",
-        f"متوسط الفاتورة: {format_amount(summary['average_invoice'])}",
-        f"نسبة التحصيل: {summary['collection_percentage']}%",
-        "",
-        f"إجمالي الصنف (نتائج البحث): {format_amount(summary['product_total'])}",
-        "",
-        "تفصيل وسائل الدفع والتحصيل:",
+        f"ملخص مبيعات المنتج «{product_name}»{period}:",
+        f"• إجمالي مبيعات الصنف: {format_amount(summary['product_total'])}",
+        f"• ورد في: {count:,} فاتورة",
+        f"• إجمالي هذه الفواتير: {format_amount(summary['total_sales'])}",
     ]
 
-    payment_rows = [row for row in rows if row["result_type"] == "payment"]
-    if payment_rows:
-        for row in payment_rows:
-            lines.append(
-                f"{row['payment_method']} ({row['operations_count']} عملية): "
-                f"{format_amount(row['payment_total'])} ({row['payment_percentage']}%)"
-            )
-    else:
-        lines.append("لا توجد مدفوعات مسجلة لهذه الفواتير.")
-
-    lines.extend(["", f"إجمالي المدفوعات الموزعة: {format_amount(summary['distributed_total'])}"])
     if summary["total_due"] > 0:
-        lines.append(f"المتبقي الآجل: {format_amount(summary['total_due'])}")
+        lines.append(f"• المتبقي الآجل: {format_amount(summary['total_due'])}")
 
     return "\n".join(lines)
 

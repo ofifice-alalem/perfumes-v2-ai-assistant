@@ -5,10 +5,12 @@ from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
+from typing import Any
+
 from app.config import BASE_DIR, get_active_model, get_ollama_host
 from app.core.base import ClarificationNeeded
 from app.core.registry import list_domains, list_tools
-from app.router import chat
+from app.router import chat_with_data
 
 
 logging.basicConfig(
@@ -32,6 +34,7 @@ class ChatRequest(BaseModel):
 
 class ChatResponse(BaseModel):
     answer: str
+    data: dict[str, Any] | None = None
 
 
 @app.get("/")
@@ -56,8 +59,8 @@ async def tools_endpoint():
 @app.post("/chat", response_model=ChatResponse)
 async def chat_endpoint(request: ChatRequest):
     try:
-        answer = await run_in_threadpool(chat, request.message)
-        return ChatResponse(answer=answer)
+        answer, data = await run_in_threadpool(chat_with_data, request.message)
+        return ChatResponse(answer=answer, data=data)
 
     except ClarificationNeeded as prompt:
         return ChatResponse(answer=str(prompt))

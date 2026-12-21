@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl" data-theme="light">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -8,8 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
     href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600&family=Tajawal:wght@400;500;700&display=swap"
-    rel="stylesheet"
-  />
+    rel="stylesheet" />
   <style>
     /* ============================================================
        MIRAGE / Retro Cyberpunk Flat Editorial Identity
@@ -50,20 +50,16 @@
         radial-gradient(ellipse 58% 38% at 18% 88%, rgba(2, 132, 199, 0.11) 0%, transparent 72%),
         linear-gradient(180deg, #ecf1f7 0%, #f5f7fb 42%, #f5f7fb 100%);
 
-      --numeral-grad: linear-gradient(
-        180deg,
-        rgba(12, 18, 32, 0.22) 0%,
-        rgba(2, 112, 171, 0.20) 56%,
-        rgba(225, 17, 110, 0.12) 100%
-      );
+      --numeral-grad: linear-gradient(180deg,
+          rgba(12, 18, 32, 0.22) 0%,
+          rgba(2, 112, 171, 0.20) 56%,
+          rgba(225, 17, 110, 0.12) 100%);
 
-      --row-alt: linear-gradient(
-        270deg,
-        transparent 0%,
-        rgba(2, 132, 199, 0.03) 35%,
-        rgba(15, 23, 42, 0.015) 72%,
-        rgba(225, 17, 110, 0.025) 100%
-      );
+      --row-alt: linear-gradient(270deg,
+          transparent 0%,
+          rgba(2, 132, 199, 0.03) 35%,
+          rgba(15, 23, 42, 0.015) 72%,
+          rgba(225, 17, 110, 0.025) 100%);
 
       --danger: #dc2626;
       --danger-tint: rgba(220, 38, 38, 0.08);
@@ -105,20 +101,16 @@
         radial-gradient(ellipse 58% 38% at 18% 88%, rgba(24, 64, 92, 0.34) 0%, transparent 72%),
         linear-gradient(180deg, #10151d 0%, #0a0d12 40%, #0a0d12 100%);
 
-      --numeral-grad: linear-gradient(
-        180deg,
-        rgba(247, 249, 252, 0.34) 0%,
-        rgba(42, 180, 245, 0.22) 56%,
-        rgba(255, 22, 123, 0.12) 100%
-      );
+      --numeral-grad: linear-gradient(180deg,
+          rgba(247, 249, 252, 0.34) 0%,
+          rgba(42, 180, 245, 0.22) 56%,
+          rgba(255, 22, 123, 0.12) 100%);
 
-      --row-alt: linear-gradient(
-        90deg,
-        transparent 0%,
-        rgba(42, 180, 245, 0.06) 35%,
-        rgba(255, 255, 255, 0.04) 72%,
-        rgba(255, 22, 123, 0.045) 100%
-      );
+      --row-alt: linear-gradient(90deg,
+          transparent 0%,
+          rgba(42, 180, 245, 0.06) 35%,
+          rgba(255, 255, 255, 0.04) 72%,
+          rgba(255, 22, 123, 0.045) 100%);
 
       --danger: #f87171;
       --danger-tint: rgba(248, 113, 113, 0.12);
@@ -132,7 +124,8 @@
       border-radius: 0;
     }
 
-    html, body {
+    html,
+    body {
       height: 100%;
     }
 
@@ -151,12 +144,23 @@
     }
 
     /* Sleek sharp scrollbar */
-    *::-webkit-scrollbar { width: 7px; height: 7px; }
-    *::-webkit-scrollbar-button { display: none; }
-    *::-webkit-scrollbar-track { background: transparent; }
+    *::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+
+    *::-webkit-scrollbar-button {
+      display: none;
+    }
+
+    *::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
     *::-webkit-scrollbar-thumb {
       background-color: color-mix(in srgb, var(--magenta) 58%, transparent);
     }
+
     *::-webkit-scrollbar-thumb:hover {
       background-color: var(--magenta);
     }
@@ -403,8 +407,15 @@
     }
 
     @keyframes fadeSlide {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
     }
 
     .message-meta {
@@ -423,9 +434,17 @@
       text-transform: uppercase;
     }
 
-    .message.user .message-role { color: var(--magenta-text); }
-    .message.assistant .message-role { color: var(--cyan); }
-    .message.error .message-role { color: var(--danger); }
+    .message.user .message-role {
+      color: var(--magenta-text);
+    }
+
+    .message.assistant .message-role {
+      color: var(--cyan);
+    }
+
+    .message.error .message-role {
+      color: var(--danger);
+    }
 
     .message-dot {
       width: 6px;
@@ -433,9 +452,17 @@
       flex-shrink: 0;
     }
 
-    .message.user .message-dot { background: var(--magenta); }
-    .message.assistant .message-dot { background: var(--cyan); }
-    .message.error .message-dot { background: var(--danger); }
+    .message.user .message-dot {
+      background: var(--magenta);
+    }
+
+    .message.assistant .message-dot {
+      background: var(--cyan);
+    }
+
+    .message.error .message-dot {
+      background: var(--danger);
+    }
 
     .message-body {
       padding: 14px 18px;
@@ -475,6 +502,199 @@
       direction: ltr;
     }
 
+    /* ================= Vivid Report Cards (MIRAGE 0px) ================= */
+    .report-card {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .report-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--divider);
+    }
+
+    .report-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .report-period {
+      font-family: 'Chakra Petch', 'Tajawal', sans-serif;
+      font-size: 11px;
+      color: var(--cyan);
+      letter-spacing: 0.05em;
+      direction: ltr;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+    }
+
+    .kpi-box {
+      padding: 12px 14px;
+      border: 1px solid var(--divider);
+      background: var(--bg-void);
+      border-top: 2px solid var(--divider-strong);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .kpi-box.accent-magenta {
+      border-top-color: var(--magenta);
+      background: var(--magenta-tint);
+    }
+
+    .kpi-box.accent-cyan {
+      border-top-color: var(--cyan);
+      background: var(--cyan-tint);
+    }
+
+    .kpi-label {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .kpi-value {
+      display: flex;
+      align-items: baseline;
+      justify-content: flex-start;
+      gap: 6px;
+      font-family: 'Chakra Petch', 'Tajawal', sans-serif;
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+      direction: rtl;
+      letter-spacing: 0.02em;
+    }
+
+    .kpi-num {
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+
+    .kpi-box.accent-magenta .kpi-value {
+      color: var(--magenta-text);
+    }
+
+    .kpi-box.accent-cyan .kpi-value {
+      color: var(--cyan);
+    }
+
+    .kpi-unit {
+      font-family: 'Tajawal', sans-serif;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-subtle);
+    }
+
+    .bar-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .bar-row {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding: 10px 12px;
+      border: 1px solid var(--divider);
+      background: var(--bg-void);
+    }
+
+    .bar-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+    }
+
+    .bar-name {
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .bar-nums {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: 'Chakra Petch', 'Tajawal', sans-serif;
+      font-variant-numeric: tabular-nums;
+      direction: rtl;
+    }
+
+    .bar-amount {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 4px;
+      direction: rtl;
+    }
+
+    .bar-pct {
+      font-size: 11px;
+      padding: 1px 6px;
+      border: 1px solid var(--cyan-border);
+      background: var(--cyan-tint);
+      color: var(--cyan);
+    }
+
+    .bar-track {
+      height: 6px;
+      width: 100%;
+      background: var(--divider);
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 0;
+      background: var(--cyan);
+      transition: width 650ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .bar-fill.magenta {
+      background: var(--magenta);
+    }
+
+    .report-note {
+      font-size: 13px;
+      color: var(--text-muted);
+      padding-top: 4px;
+    }
+
+    .report-total-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      border: 1px solid var(--magenta-border);
+      background: var(--magenta-tint);
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .report-total-strip .num {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 6px;
+      font-family: 'Chakra Petch', 'Tajawal', sans-serif;
+      font-size: 18px;
+      color: var(--magenta-text);
+      direction: rtl;
+    }
+
     /* Loading row */
     .thinking-bar {
       display: inline-flex;
@@ -492,8 +712,15 @@
     }
 
     @keyframes pulseSquare {
-      0%, 100% { opacity: 0.25; }
-      50% { opacity: 1; }
+
+      0%,
+      100% {
+        opacity: 0.25;
+      }
+
+      50% {
+        opacity: 1;
+      }
     }
 
     /* ================= Composer ================= */
@@ -579,15 +806,36 @@
     }
 
     @media (max-width: 640px) {
-      .brand-sub, .divider-v { display: none; }
-      .topbar-inner { padding: 0 14px; }
-      .chat-shell { padding: 18px 14px; }
-      .composer-wrap { padding: 12px 14px 16px; }
-      .send-btn { min-width: 84px; padding: 0 14px; }
-      .suggestions { grid-template-columns: 1fr; }
+
+      .brand-sub,
+      .divider-v {
+        display: none;
+      }
+
+      .topbar-inner {
+        padding: 0 14px;
+      }
+
+      .chat-shell {
+        padding: 18px 14px;
+      }
+
+      .composer-wrap {
+        padding: 12px 14px 16px;
+      }
+
+      .send-btn {
+        min-width: 84px;
+        padding: 0 14px;
+      }
+
+      .suggestions {
+        grid-template-columns: 1fr;
+      }
     }
   </style>
 </head>
+
 <body>
   <header class="topbar">
     <div class="topbar-inner">
@@ -621,7 +869,8 @@
           </div>
           <h1>اسأل عن مبيعات منظومة العطور</h1>
           <p>
-            استعلامات فورية ودقيقة مباشرة من قاعدة البيانات عبر نموذج محلي معزول، بدون اختلاق أرقام وبصياغة تقارير واضحة.
+            استعلامات فورية ودقيقة مباشرة من قاعدة البيانات عبر نموذج محلي معزول، بدون اختلاق أرقام وبصياغة تقارير
+            واضحة.
           </p>
           <div class="suggestions">
             <button class="suggestion-btn" type="button" data-q="مبيعات شهر 8">
@@ -649,12 +898,8 @@
   <footer class="composer-wrap">
     <div class="composer-inner">
       <form class="composer" id="chatForm">
-        <textarea
-          id="promptInput"
-          rows="1"
-          placeholder="اكتب سؤالك عن المبيعات، العملاء، الديون، أو منتج محدد..."
-          autocomplete="off"
-        ></textarea>
+        <textarea id="promptInput" rows="1" placeholder="اكتب سؤالك عن المبيعات، العملاء، الديون، أو منتج محدد..."
+          autocomplete="off"></textarea>
         <button class="send-btn" id="sendBtn" type="submit">إرسال</button>
       </form>
       <div class="composer-hint">
@@ -747,7 +992,184 @@
       });
     }
 
-    function appendMessage(type, roleLabel, text, elapsedSec = null) {
+    function fmtMoney(val) {
+      const num = Number(val || 0);
+      return num.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function fmtInt(val) {
+      return Number(val || 0).toLocaleString("en-US");
+    }
+
+    function getPeriodLabel(filters) {
+      if (filters && filters.date_from && filters.date_to) {
+        return `${filters.date_from} → ${filters.date_to}`;
+      }
+      return "";
+    }
+
+    function getSubjectLabel(filters) {
+      if (!filters) return "المبيعات";
+      if (filters.customer_name) return `العميل ${filters.customer_name}`;
+      if (filters.salesperson_name) return `البائع ${filters.salesperson_name}`;
+      if (filters.product_name) return `المنتج «${filters.product_name}»`;
+      if (filters.product_names) return `المنتج «${filters.product_names}»`;
+      if (filters.category_name) return `فئة ${filters.category_name}`;
+      return "المبيعات";
+    }
+
+    function createKpiBox(label, value, unit, accent = "") {
+      const box = document.createElement("div");
+      box.className = `kpi-box ${accent}`.trim();
+      box.innerHTML = `<span class="kpi-label"></span><span class="kpi-value"><span class="kpi-num"></span></span>`;
+      box.querySelector(".kpi-label").textContent = label;
+      const valEl = box.querySelector(".kpi-value");
+      valEl.querySelector(".kpi-num").textContent = value;
+      if (unit) {
+        const unitEl = document.createElement("span");
+        unitEl.className = "kpi-unit";
+        unitEl.textContent = unit;
+        valEl.appendChild(unitEl);
+      }
+      return box;
+    }
+
+    function buildVividReport(data) {
+      if (!data || !data.tool || !data.result) return null;
+      const { tool, filters, result } = data;
+      const period = getPeriodLabel(filters);
+      const subject = getSubjectLabel(filters);
+
+      const card = document.createElement("div");
+      card.className = "report-card";
+
+      const head = document.createElement("div");
+      head.className = "report-head";
+      const title = document.createElement("span");
+      title.className = "report-title";
+      head.appendChild(title);
+      if (period) {
+        const p = document.createElement("span");
+        p.className = "report-period";
+        p.textContent = period;
+        head.appendChild(p);
+      }
+
+      if (tool === "get_sales_report") {
+        if (!result || !result.invoices_count) return null;
+        title.textContent = `ملخص ${subject}`;
+        card.appendChild(head);
+
+        const grid = document.createElement("div");
+        grid.className = "kpi-grid";
+        grid.append(
+          createKpiBox("إجمالي المبيعات", fmtMoney(result.total_sales), "دينار", "accent-magenta"),
+          createKpiBox("عدد الفواتير", fmtInt(result.invoices_count), "فاتورة"),
+          createKpiBox("إجمالي المدفوع", fmtMoney(result.total_paid), "دينار", "accent-cyan"),
+          createKpiBox("المتبقي الآجل", fmtMoney(result.total_due), "دينار"),
+        );
+        card.appendChild(grid);
+
+        const note = document.createElement("div");
+        note.className = "report-note";
+        note.textContent = result.total_due > 0
+          ? `متوسط الفاتورة: ${fmtMoney(result.average_invoice)} دينار · يوجد مبلغ مستحق قدره ${fmtMoney(result.total_due)} دينار.`
+          : `متوسط الفاتورة: ${fmtMoney(result.average_invoice)} دينار · تم سداد كامل قيمة الفواتير.`;
+        card.appendChild(note);
+        return card;
+      }
+
+      if (tool === "get_sales_by_payment_method") {
+        if (!Array.isArray(result) || result.length === 0) return null;
+        title.textContent = `تفصيل مبيعات ${subject} حسب وسيلة الدفع`;
+        card.appendChild(head);
+
+        const total = result.reduce((sum, r) => sum + Number(r.amount || 0), 0);
+        const list = document.createElement("div");
+        list.className = "bar-list";
+
+        result.forEach((row, idx) => {
+          const amt = Number(row.amount || 0);
+          const pct = total > 0 ? (amt / total) * 100 : 0;
+          const item = document.createElement("div");
+          item.className = "bar-row";
+
+          const meta = document.createElement("div");
+          meta.className = "bar-meta";
+          const name = document.createElement("span");
+          name.className = "bar-name";
+          name.textContent = row.payment_method;
+
+          const nums = document.createElement("div");
+          nums.className = "bar-nums";
+          const amtSpan = document.createElement("span");
+          amtSpan.className = "bar-amount";
+          amtSpan.innerHTML = `<span class="kpi-num"></span><span class="kpi-unit">دينار</span>`;
+          amtSpan.querySelector(".kpi-num").textContent = fmtMoney(amt);
+          const pctSpan = document.createElement("span");
+          pctSpan.className = "bar-pct";
+          pctSpan.setAttribute("dir", "ltr");
+          pctSpan.textContent = `${pct.toFixed(1)}%`;
+          nums.append(amtSpan, pctSpan);
+          meta.append(name, nums);
+
+          const track = document.createElement("div");
+          track.className = "bar-track";
+          const fill = document.createElement("div");
+          fill.className = `bar-fill ${idx === 0 ? "magenta" : ""}`.trim();
+          fill.dataset.targetWidth = `${Math.max(pct, amt > 0 ? 2 : 0).toFixed(1)}%`;
+          track.appendChild(fill);
+
+          item.append(meta, track);
+          list.appendChild(item);
+        });
+
+        card.appendChild(list);
+
+        const strip = document.createElement("div");
+        strip.className = "report-total-strip";
+        strip.innerHTML = `<span>الإجمالي الكلي</span><span class="num"><span class="kpi-num"></span><span class="kpi-unit">دينار</span></span>`;
+        strip.querySelector(".kpi-num").textContent = fmtMoney(total);
+        card.appendChild(strip);
+
+        requestAnimationFrame(() => {
+          card.querySelectorAll(".bar-fill").forEach((el) => {
+            el.style.width = el.dataset.targetWidth;
+          });
+        });
+        return card;
+      }
+
+      if (tool === "get_product_sales_report") {
+        if (!Array.isArray(result)) return null;
+        const summary = result.find((r) => r.result_type === "summary");
+        if (!summary || !summary.invoices_count) return null;
+
+        title.textContent = `مبيعات ${subject}`;
+        card.appendChild(head);
+
+        const grid = document.createElement("div");
+        grid.className = "kpi-grid";
+        grid.append(
+          createKpiBox("إجمالي مبيعات الصنف", fmtMoney(summary.product_total), "دينار", "accent-magenta"),
+          createKpiBox("ورد في", fmtInt(summary.invoices_count), "فاتورة", "accent-cyan"),
+          createKpiBox("إجمالي هذه الفواتير", fmtMoney(summary.total_sales), "دينار"),
+        );
+        card.appendChild(grid);
+
+        if (summary.total_due > 0) {
+          const note = document.createElement("div");
+          note.className = "report-note";
+          note.textContent = `المتبقي الآجل على هذه الفواتير: ${fmtMoney(summary.total_due)} دينار`;
+          card.appendChild(note);
+        }
+        return card;
+      }
+
+      return null;
+    }
+
+    function appendMessage(type, roleLabel, text, elapsedSec = null, reportData = null) {
       hero.style.display = "none";
 
       const article = document.createElement("article");
@@ -779,7 +1201,13 @@
 
       const body = document.createElement("div");
       body.className = "message-body";
-      body.textContent = text;
+
+      const vivid = type === "assistant" ? buildVividReport(reportData) : null;
+      if (vivid) {
+        body.appendChild(vivid);
+      } else {
+        body.textContent = text;
+      }
 
       article.append(meta, body);
       chatContainer.appendChild(article);
@@ -844,11 +1272,11 @@
           try {
             const errData = await res.json();
             if (errData.detail) detail = errData.detail;
-          } catch {}
+          } catch { }
           appendMessage("error", "ERROR", detail, elapsed);
         } else {
           const data = await res.json();
-          appendMessage("assistant", "PERFUMES // AI", data.answer, elapsed);
+          appendMessage("assistant", "PERFUMES // AI", data.answer, elapsed, data.data || null);
         }
       } catch {
         loadingEl.remove();
@@ -861,4 +1289,5 @@
     });
   </script>
 </body>
+
 </html>
