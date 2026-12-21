@@ -86,17 +86,52 @@ def _resolve_year(text: str, latest_year_fn: Callable[[], int | None] | None) ->
     raise ClarificationNeeded("لا توجد سنة متاحة في قاعدة البيانات.")
 
 
+SPOKEN_MONTH_NUMBERS: tuple[tuple[str, str], ...] = (
+    ("اثنا عشر", "12"),
+    ("اثني عشر", "12"),
+    ("اتناشر", "12"),
+    ("احد عشر", "11"),
+    ("احداشر", "11"),
+    ("عشره", "10"),
+    ("تسعه", "9"),
+    ("ثمانيه", "8"),
+    ("تمانيه", "8"),
+    ("سبعه", "7"),
+    ("سته", "6"),
+    ("خمسه", "5"),
+    ("اربعه", "4"),
+    ("ثلاثه", "3"),
+    ("تلاته", "3"),
+    ("اثنين", "2"),
+    ("اثنان", "2"),
+    ("اتنين", "2"),
+    ("واحد", "1"),
+)
+
+
+def _normalize_month_words(text: str) -> str:
+    """Convert spoken Arabic month numbers (e.g. 'شهر خمسه') to digits ('شهر 5')."""
+    normalized = normalize_name(text).replace("ة", "ه")
+    for word, digit in SPOKEN_MONTH_NUMBERS:
+        normalized = re.sub(
+            rf"((?:لشهر|شهرين|شهري|شهر|و)\s*){re.escape(word)}(?!\w)",
+            rf"\g<1>{digit}",
+            normalized,
+        )
+    return normalized
+
+
 def extract_date_range(
     message: str,
     latest_year_fn: Callable[[], int | None] | None = None,
 ) -> dict[str, str]:
     """Deterministically extract month ranges, single months, or Arabic month names."""
-    text = normalize_arabic_numbers(message)
+    text = _normalize_month_words(normalize_arabic_numbers(message))
 
     # 1) Numeric month range: "من شهر 1 إلى 3" / "من 1 حتى 3" / "بين شهري 8 و 10"
     range_match = re.search(
-        r"(?:من\s+(?:شهر\s+)?(\d{1,2})\s+(?:إلى|الى|حتى|لغاية)\s+(?:شهر\s+)?(\d{1,2})"
-        r"|بين\s+(?:شهري|شهرين|شهر)\s+(\d{1,2})\s+(?:و|إلى|الى|حتى)\s+(?:شهر\s+)?(\d{1,2}))",
+        r"(?:من\s+(?:شهر\s+)?(\d{1,2})\s+(?:إلى|الى|الي|حتى|لغاية)\s+(?:شهر\s+)?(\d{1,2})"
+        r"|بين\s+(?:شهري|شهرين|شهر)\s+(\d{1,2})\s+(?:و\s*|(?:إلى|الى|الي|حتى)\s+)(?:شهر\s+)?(\d{1,2}))",
         text,
     )
     if range_match:
@@ -129,7 +164,7 @@ def extract_date_range(
     if found:
         found.sort(key=lambda item: item[0])
         months_ordered = [num for _, num in found]
-        if len(months_ordered) >= 2 and re.search(r"(?:من\s+.*?(?:الى|حتى|لغاية))", norm_text):
+        if len(months_ordered) >= 2 and re.search(r"(?:من\s+.*?(?:الى|الي|حتى|لغاية))", norm_text):
             start_m, end_m = months_ordered[0], months_ordered[1]
             if start_m > end_m:
                 raise ClarificationNeeded("شهر البداية يجب ألا يكون بعد شهر النهاية.")

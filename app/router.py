@@ -136,10 +136,11 @@ def prepare_arguments(raw_args: dict, tool: ToolDefinition, user_message: str) -
     arguments = validate_arguments(raw_args, tool)
     arguments = remove_unrequested_filters(arguments, user_message)
 
-    # Deterministic date extraction overrides LLM dates (prevents off-by-one month bugs).
-    extracted_dates = extract_date_range(user_message, latest_year_fn=get_latest_sales_year)
-    if extracted_dates:
-        arguments.update(extracted_dates)
+    # Prefer LLM-extracted dates; use deterministic extractor only when LLM omits them.
+    if not arguments.get("date_from") and not arguments.get("date_to"):
+        extracted_dates = extract_date_range(user_message, latest_year_fn=get_latest_sales_year)
+        if extracted_dates:
+            arguments.update(extracted_dates)
     else:
         arguments = apply_default_year(arguments, user_message, get_latest_sales_year)
 
