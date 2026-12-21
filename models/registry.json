@@ -4,8 +4,15 @@
       "name": "qwen3-4b:latest",
       "gguf": "models/gguf/Qwen3-4B-Q4_K_M.gguf",
       "modelfile": "models/modelfiles/qwen3-4b.Modelfile",
-      "context_length": 1024,
+      "context_length": 768,
       "description": "Qwen3 4B Q4_K_M local model for Perfumes_v2 sales assistant"
+    },
+    {
+      "name": "qwen3-1.7b-sales:latest",
+      "gguf": "models/gguf/Qwen3-1.7B-Sales-Q4_K_M.gguf",
+      "modelfile": "models/modelfiles/qwen3-1.7b-sales.Modelfile",
+      "context_length": 768,
+      "description": "Fine-tuned Qwen3 1.7B (LoRA on sales_lora.jsonl) for Perfumes_v2 sales assistant"
     }
   ]
 }
