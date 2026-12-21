@@ -1204,7 +1204,7 @@
         try {
           if (abortNow) recognition.abort();
           else recognition.stop();
-        } catch {}
+        } catch { }
       }
       setListeningUI(false);
     }
@@ -1262,7 +1262,7 @@
           try {
             recognition.start();
             return;
-          } catch {}
+          } catch { }
         }
         setListeningUI(false);
         promptInput.focus();
