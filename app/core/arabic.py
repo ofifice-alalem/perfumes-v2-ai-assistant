@@ -93,14 +93,15 @@ def extract_date_range(
     """Deterministically extract month ranges, single months, or Arabic month names."""
     text = normalize_arabic_numbers(message)
 
-    # 1) Numeric month range: "من شهر 1 إلى 3" / "من 1 حتى 3"
+    # 1) Numeric month range: "من شهر 1 إلى 3" / "من 1 حتى 3" / "بين شهري 8 و 10"
     range_match = re.search(
-        r"من\s+(?:شهر\s+)?(\d{1,2})\s+(?:إلى|الى|حتى|لغاية)\s+(?:شهر\s+)?(\d{1,2})",
+        r"(?:من\s+(?:شهر\s+)?(\d{1,2})\s+(?:إلى|الى|حتى|لغاية)\s+(?:شهر\s+)?(\d{1,2})"
+        r"|بين\s+(?:شهري|شهرين|شهر)\s+(\d{1,2})\s+(?:و|إلى|الى|حتى)\s+(?:شهر\s+)?(\d{1,2}))",
         text,
     )
     if range_match:
-        start_month = int(range_match.group(1))
-        end_month = int(range_match.group(2))
+        start_month = int(range_match.group(1) or range_match.group(3))
+        end_month = int(range_match.group(2) or range_match.group(4))
         if 1 <= start_month <= 12 and 1 <= end_month <= 12:
             if start_month > end_month:
                 raise ClarificationNeeded("شهر البداية يجب ألا يكون بعد شهر النهاية.")

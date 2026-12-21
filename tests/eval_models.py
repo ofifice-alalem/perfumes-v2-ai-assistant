@@ -10,7 +10,7 @@ sys.path.insert(0, str(ROOT))
 from app.config import get_active_model, get_ollama_chat_url  # noqa: E402
 from app.core.arabic import normalize_name  # noqa: E402
 from app.llm import call_tool_llm  # noqa: E402
-from app.router import prepare_arguments, select_tool  # noqa: E402
+from app.router import prepare_arguments, select_domain  # noqa: E402
 
 
 CASES_FILE = Path(__file__).resolve().parent / "eval_cases.json"
@@ -36,8 +36,9 @@ def main() -> None:
     total_time = 0.0
 
     for case in cases:
-        tool = select_tool(case["prompt"])
-        tool_calls, metrics = call_tool_llm(case["prompt"], [tool], model=model)
+        domain = select_domain(case["prompt"])
+        allowed_tools = {t.name: t for t in domain.tools}
+        tool_calls, metrics = call_tool_llm(case["prompt"], list(domain.tools), model=model)
         elapsed = metrics["elapsed"]
         tps = metrics["tps"]
         total_time += elapsed
@@ -47,9 +48,13 @@ def main() -> None:
             continue
 
         fn = tool_calls[0].get("function", {})
-        tool_ok = fn.get("name") == case["expected_tool"]
-        final_args = prepare_arguments(fn.get("arguments", {}), tool, case["prompt"])
-        ok_args, mismatches = args_match(case["expected_args"], final_args)
+        tool_name = fn.get("name", "")
+        tool_ok = tool_name == case["expected_tool"]
+        if tool_name in allowed_tools:
+            final_args = prepare_arguments(fn.get("arguments", {}), allowed_tools[tool_name], case["prompt"])
+            ok_args, mismatches = args_match(case["expected_args"], final_args)
+        else:
+            ok_args, mismatches = False, [f"unknown tool '{tool_name}'"]
 
         if tool_ok and ok_args:
             passed += 1

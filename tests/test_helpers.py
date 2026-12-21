@@ -44,6 +44,8 @@ class TestCoreAndSalesDomain(unittest.TestCase):
     def test_extract_month_range(self):
         dates = extract_date_range("المبيعات من شهر 1 إلى 3", latest_year_fn=lambda: 2025)
         self.assertEqual(dates, {"date_from": "2025-01-01", "date_to": "2025-03-31"})
+        between = extract_date_range("مبيعات المنتج اريابورا بين شهري 8 و 10", latest_year_fn=lambda: 2026)
+        self.assertEqual(between, {"date_from": "2026-08-01", "date_to": "2026-10-31"})
 
     def test_remove_unrequested_filters_handles_hamza_difference(self):
         args = {"salesperson_name": "احمد", "customer_name": "خالد غير مذكور"}
@@ -63,6 +65,8 @@ class TestCoreAndSalesDomain(unittest.TestCase):
 
     def test_extract_product_name(self):
         self.assertEqual(extract_product_name("مبيعات المنتج مسك أبيض لشهر 5"), "مسك أبيض")
+        self.assertEqual(extract_product_name("مبيعات المنتج اريابورا بين شهري 8 و 10"), "اريابورا")
+        self.assertEqual(extract_product_name("مبيعات المنتج اريابورا خلال شهر 8"), "اريابورا")
 
     def test_extract_explicit_year(self):
         self.assertEqual(extract_explicit_year("مبيعات سنة ٢٠٢٤"), 2024)

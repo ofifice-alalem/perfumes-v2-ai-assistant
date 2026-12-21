@@ -23,7 +23,8 @@ def extract_product_name(message: str) -> str | None:
     pattern = (
         r"(?:المنتج|منتج)\s+(.+?)"
         r"(?=\s+(?:من|إلى|الى|حتى)\s+(?:شهر|تاريخ)"
-        r"|\s+لشهر\b|\s+في\s+شهر\b"
+        r"|\s+بين\s+(?:شهري|شهرين|شهر|تاريخ)"
+        r"|\s+(?:لشهر|في\s+شهر|شهر|خلال|لسنة|في\s+سنة|سنة)\b"
         r"|[،,]|$)"
     )
     match = re.search(pattern, message, re.IGNORECASE)
@@ -88,7 +89,8 @@ def _clarification_message(original_name: str, result: dict) -> str:
 
 
 def resolve_product_name(arguments: dict, user_message: str) -> dict:
-    original_name = extract_product_name(user_message)
+    # Prefer the LLM-extracted product name; fall back to regex only if missing.
+    original_name = arguments.get("product_names") or extract_product_name(user_message)
     if not original_name:
         return arguments
 
@@ -100,7 +102,8 @@ def resolve_product_name(arguments: dict, user_message: str) -> dict:
 
 
 def resolve_product_id(arguments: dict, user_message: str) -> dict:
-    original_name = extract_product_name(user_message) or arguments.get("product_name")
+    # Prefer the LLM-extracted product name; fall back to regex only if missing.
+    original_name = arguments.get("product_name") or extract_product_name(user_message)
     if not original_name:
         raise ClarificationNeeded("يرجى تحديد اسم المنتج.")
 

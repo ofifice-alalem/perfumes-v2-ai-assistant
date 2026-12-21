@@ -152,10 +152,11 @@ def chat(user_message: str) -> str:
         logger.info("Handled greeting directly (no LLM call)")
         return GREETING_REPLY
 
-    tool = select_tool(user_message)
-    logger.info("Routed request | domain=%s | tool=%s", tool.domain, tool.name)
+    domain = select_domain(user_message)
+    allowed_tools = {t.name: t for t in domain.tools}
+    logger.info("Routed domain=%s | candidate_tools=%s", domain.name, list(allowed_tools))
 
-    tool_calls, metrics = call_tool_llm(user_message, [tool])
+    tool_calls, metrics = call_tool_llm(user_message, list(domain.tools))
     if not tool_calls:
         fallback_text = metrics.get("content") or (
             "لم أفهم طلب التقرير المطلوب. يمكنك السؤال عن إجمالي المبيعات، "
@@ -167,9 +168,11 @@ def chat(user_message: str) -> str:
     answers = []
     for tool_call in tool_calls:
         fn = tool_call.get("function", {})
-        if fn.get("name") != tool.name:
-            raise ValueError("Unexpected tool selected by model.")
+        tool_name = fn.get("name", "")
+        if tool_name not in allowed_tools:
+            raise ValueError(f"Unexpected tool selected by model: {tool_name}")
 
+        tool = allowed_tools[tool_name]
         arguments = prepare_arguments(fn.get("arguments", {}), tool, user_message)
         logger.info("Executing %s | args=%s", tool.name, json.dumps(arguments, ensure_ascii=False))
 
